@@ -3,3 +3,4 @@ checkout the repo to your desktop
 open vscode and open the repo folder
 npx create-react-app trunk
 add a branches folder and commit trunk (not node_modules) and branches
+npm install --save bootstrap

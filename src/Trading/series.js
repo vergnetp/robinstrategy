@@ -10,9 +10,10 @@ function cleanDate(s){
 }
 
 export const getHistoSerie=async (fileName='DAT_ASCII_EURGBP_M1_2020.csv')=>{   
-    var file=await fetch(fileName)
-    var text=await file.text()    
-    var lines=text.split('\n');   
+    var file=await fetch(fileName)  
+    var text=await file.text()     
+    var lines=text.split('\n'); 
+    lines=lines.slice(0,1000)  // todo: dynamic load
     var ohlc=[];var volume=[];var serie=[];
     var oldDate=0;
     lines.forEach((l,i)=>{
@@ -28,7 +29,7 @@ export const getHistoSerie=async (fileName='DAT_ASCII_EURGBP_M1_2020.csv')=>{
                 volume.push([newDate, vol])               
             }
         }
-    });
+    });   
     return {serie:serie,ohlc:ohlc,volume:volume}  
 }
 

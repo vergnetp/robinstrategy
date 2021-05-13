@@ -1,23 +1,26 @@
+import {Component} from 'react'
 import './App.css';
+import {getHistoSerie} from './Trading/series';
+import {MyChart} from './Trading/MyChart';
 
-function App() {
+class App extends Component {
+  state={serie:{serie:[],ohlc:[],volume:[]}}
+  async componentDidMount(){
+    var serie=await getHistoSerie();
+    this.setState({serie:serie})
+  }
+  render(){
   return (
     <div className="App">
-      <header className="App-header">       
+          
         <p>
           Edit <code>src/App.js</code> and save to reload.
         </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+        <MyChart serie={this.state.serie}/>
+        
+    
     </div>
   );
-}
+}}
 
 export default App;

@@ -17,5 +17,5 @@ export const test=async()=>{
     console.log('trades',strat.trades)
     console.log('open trades',strat.openTrades)
     console.log('statement',strat.computeBuyAndHoldStatements(),strat.computeStatements())
-
+    return strat.computeStatements()
 }

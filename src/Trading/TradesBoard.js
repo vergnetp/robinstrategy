@@ -1,0 +1,96 @@
+import React, { Component } from "react";
+import BootstrapTable from 'react-bootstrap-table-next';
+import 'bootstrap/dist/css/bootstrap.min.css'
+import 'react-bootstrap-table-next/dist/react-bootstrap-table2.min.css';
+
+const columns = [{
+  dataField: 'trade_id',
+  text: 'Trade ID',
+  sort: true
+}, {
+  dataField: 'type',
+  text: 'Type',
+  sort: true
+}, {
+  dataField: 'signal',
+  text: 'Signal',
+  sort: true
+},
+{
+    dataField: 'date',
+    text: 'Date',
+    sort: true,
+    formatter:(d)=>new Date(d).toLocaleString(),
+  },
+  {
+    dataField: 'price',
+    text: 'Price',
+    sort: true
+  },
+  {
+    dataField: 'qty',
+    text: 'Quantity',
+    sort: true
+  },
+  {
+    dataField: 'profit',
+    text: 'Profit',
+    sort: true,
+    formatter:p=>p.toFixed()
+  }
+  ,
+  {
+    dataField: 'roi',
+    text: 'ROI',
+    sort: true,
+    formatter:r=>(r*100).toFixed()+' %'
+  }];
+
+const defaultSorted = [{
+  dataField: 'trade_id',
+  order: 'asc'
+}];
+
+const rowStyle = (row, rowIndex) => {
+  return { overflowWrap: 'break-word',fontSize:'0.8em'};
+};
+
+export class TradesBoard extends Component {
+    
+    state={data:[]}
+    
+    componentDidMount(){
+    if(this.props.statement)
+    {
+    var data=[]
+    this.props.statement.statements.forEach(s=>{
+        s.trades.forEach(t=>{
+            data.push({trade_id:t.trade_id,type:t.event.type,signal:t.event.entry_exit_id+'_'+t.event.index,date:t.date,qty:t.qty,price:t.price,profit:s.profit,roi:s.roi});
+        })
+      })
+      this.setState({data:data})
+        }
+       console.log('updated')
+   }
+  
+    render(){
+   
+      
+        return (
+            <div>
+                <BootstrapTable
+                bootstrap4
+                classes="table table-striped table-sm  "
+                headerClasses="thead-dark"
+                keyField="id"
+                data={ this.state.data }
+                columns={ columns }
+                defaultSorted={ defaultSorted } 
+                rowStyle={ rowStyle }                
+                />
+            </div>
+        );
+    }
+
+
+}

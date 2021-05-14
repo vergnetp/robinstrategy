@@ -6,12 +6,15 @@ import {test} from './Trading/test';
 import {TradesBoard} from './Trading/TradesBoard';
 import {Menu} from './Menu';
 import {Container,Row,Card,CardColumns,CardDeck,Col,Jumbotron,Button} from 'react-bootstrap';
-import 'bootstrap/dist/css/bootstrap.min.css'
+import {Summary} from './Trading/Summary';
+import {Pie} from './Trading/Pie';
+
+
 class App extends Component {
-  state={serie:{serie:[],ohlc:[],volume:[]},statement:{roi:0,profit:0,irr:{rate:0},statements:[]}}
+  state={serie:{serie:[],ohlc:[],volume:[]},statement:{roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}}
   async componentDidMount(){
     var serie=await getHistoSerie();
-    var statement=await test();
+    var statement=await test({'y':{underlying:'EUR/GBP',values:serie.serie}});
     this.setState({serie:serie,statement:statement})
   }
   render(){
@@ -26,21 +29,21 @@ class App extends Component {
               <div className="p-2">
               <div>ROI</div>
               <div>{this.state.statement.roi.toFixed()} %</div>
-              <div>This year</div>
+              <div>In {this.state.statement.irr?this.state.statement.irr.days:0} days</div>
               </div>
             </Col>
             <Col className="d-flex justify-content-center bg-secondary">
             <div className="p-2">
               <div>Profit</div>
-              <div>{this.state.statement.profit.toFixed()} USD</div>
-              <div>This year</div>
+              <div>{this.state.statement.profit.toFixed()} {this.state.statement.currency}</div>
+              <div>In {this.state.statement.irr?this.state.statement.irr.days:0} days</div>
               </div>
             </Col>
             <Col className="d-flex justify-content-center bg-secondary">
             <div className="p-2">
               <div>IRR</div>
-              <div>{this.state.statement.irr?this.state.statement.irr.rate.toFixed():'NaN'} %</div>
-              <div>This year</div>
+              <div>{this.state.statement.irr?(this.state.statement.irr.rate*365/this.state.statement.irr.days).toFixed():'NaN'} %</div>
+              <div>Annualized</div>
               </div>
             </Col>
           </Row> 
@@ -52,63 +55,29 @@ class App extends Component {
             </div>
           </Card>
 
-          <Row style={{    color: '#5e6e82'}}>  
-            <Col>      
-            <Card className="mt-4 p-3">
-              <div className="">
-              {this.state.statement.gains}
-              {this.state.statement.losses}
-              {this.state.statement.nbWins}
-              {this.state.statement.nbLosses}
-              {this.state.statement.maxLoss}
-              {this.state.statement.maxGain}
-              </div>
-            </Card>
-            </Col>
-
-
-            <Col>  
-            
-            <Card className="mt-4 p-3">
-              <div className="">  
-              <Row>  
+          <Row className="mt-3 ">         
                 <Col> 
-                    <div className="card h-md-100">
-                      <div className="card-header pb-0" style={{borderBottom: '0'}}>
-                        <h6 className="mb-0 mt-2 d-flex align-items-center">Total Gains</h6>
-                      </div>
-                      <div className="card-body d-flex align-items-end">
-                        <div className="row flex-grow-1">
-                          <div className="col">
-                            <div className="fs-4 font-weight-normal text-sans-serif text-700 line-height-1 mb-1">$47K</div>
-                            <span style={{backgroundColor:'#ccf6e4'}} className="badge badge-pill fs--2"><span style={{color:'#00864e'}}>+3.5%</span></span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <Summary title={'Gains'} data={this.state.statement.gains.toFixed()+' '+(this.state.statement.currency||'')} up={true} badge={(this.state.statement.gains/this.state.statement.initial_capital*100).toFixed()+'%'}/>
                 </Col>  
                 <Col>
-                  <div className="card h-md-100">
-                    <div className="card-header pb-0" style={{borderBottom: '0'}}>
-                      <h6 className="mb-0 mt-2 d-flex align-items-center">Total Gains</h6>
-                    </div>
-                    <div className="card-body d-flex align-items-end">
-                      <div className="row flex-grow-1">
-                        <div className="col">
-                          <div className="fs-4 font-weight-normal text-sans-serif text-700 line-height-1 mb-1">$47K</div>
-                          <span style={{backgroundColor:'#ccf6e4'}} className="badge badge-pill fs--2"><span style={{color:'#00864e'}}>+3.5%</span></span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <Summary title={'Losses'} data={this.state.statement.losses.toFixed()+' '+(this.state.statement.currency||'')} badge={(this.state.statement.losses/this.state.statement.initial_capital*100).toFixed()+'%'}/>
                 </Col> 
-                </Row> 
-              </div>
-            </Card>           
-            </Col> 
-
-          </Row>
-
+                <Col>
+                  <Summary title={'Max Gain'} data={this.state.statement.maxGain.toFixed()+' '+(this.state.statement.currency||'')}/>
+                </Col>  
+                <Col>
+                  <Summary title={'Max Loss'} data={this.state.statement.maxLoss.toFixed()+' '+(this.state.statement.currency||'')}/>
+                </Col>  
+                <Col>
+                  <Summary title={'# Wins'} data={this.state.statement.nbWins.toFixed()} up={true} badge={(this.state.statement.nbWins/(this.state.statement.nbTrades)*100).toFixed()+'%'}/>
+                </Col>  
+                <Col>
+                  <Summary title={'# Losses'} data={this.state.statement.nbLosses.toFixed()} badge={(this.state.statement.nbLosses/(this.state.statement.nbTrades)*100).toFixed()+'%'}/>
+                </Col> 
+                <Col>                
+                  <Pie/>                
+                </Col>                
+          </Row> 
 
           <Row>  
             <Col>      

@@ -23,18 +23,16 @@ export class Menu extends Component{
                 </Nav>   */}
                 <Nav className="justify-content-end" activeKey="/home" style={{ width: "100%",marginRight:'1em' }}>
                   <Nav.Item>
-                    <Nav.Link href="/home">Active</Nav.Link>
+                    <Nav.Link href="/home">About</Nav.Link>
                   </Nav.Item>
-                  <NavDropdown title="Dropdown" id="basic-nav-dropdown">
-                    <NavDropdown.Item href="#action/3.1">Action</NavDropdown.Item>
-                    <NavDropdown.Item href="#action/3.2">Another action</NavDropdown.Item>
-                    <NavDropdown.Item href="#action/3.3">Something</NavDropdown.Item>
-                    <NavDropdown.Divider />
-                    <NavDropdown.Item href="#action/3.4">Separated link</NavDropdown.Item>
+                  <NavDropdown title="Assests" id="basic-nav-dropdown">
+                    <NavDropdown.Item href="#api/getSerie">EUR/GBP</NavDropdown.Item>                    
+                    {/* <NavDropdown.Divider />  */}                   
                   </NavDropdown>
-                  <Nav.Item>
-                    <Nav.Link eventKey="link-1">Link</Nav.Link>
-                  </Nav.Item>            
+                  <NavDropdown title="Strategies" id="basic-nav-dropdown">
+                    <NavDropdown.Item href="#api/setStrategy">Random</NavDropdown.Item>                    
+                    {/* <NavDropdown.Divider />  */}                   
+                  </NavDropdown>        
                                       
                 </Nav>      
             </Navbar.Collapse>

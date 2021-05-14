@@ -8,14 +8,13 @@ const exit=(serie,index)=>{
     return(Math.random()>0.5)
 }
 
-export const test=async()=>{
-    var {serie}=await getHistoSerie()
-    serie={'y':{underlying:'EUR/GBP',values:serie.slice(0,100)}}
-    var strat=new strategy(serie,'test');
-    strat.entry_exit('random',enter,[exit])
+export const test=async(serie)=>{
+    var strat=new strategy(serie,'test',100000);
+    strat.entry_exit('random',enter,[exit],(serie,index)=>strategy.defaultEntryTrades(serie,index,100000,true,10000))
     console.log('signals',strat.candidates)
     console.log('trades',strat.trades)
     console.log('open trades',strat.openTrades)
-    console.log('statement',strat.computeBuyAndHoldStatements(),strat.computeStatements())
-    return strat.computeStatements()
+    var statements=strat.computeStatements();
+    console.log('statement',strat.computeBuyAndHoldStatements(),statements)
+    return statements
 }

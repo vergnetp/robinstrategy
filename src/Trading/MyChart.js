@@ -12,12 +12,12 @@ import 'highcharts/css/stocktools/gui.css'
 import Exporting from 'highcharts/modules/exporting';
 import PriceIndicator from 'highcharts/modules/price-indicator'
 // Initialize exporting module.
-StockTools(Highcharts);
+//StockTools(Highcharts);
 Annotations(Highcharts);
 Drag(Highcharts);
 FullScreen(Highcharts);
 Indicators(Highcharts);
-Exporting(Highcharts);
+//Exporting(Highcharts);
 PriceIndicator(Highcharts);
 
 const groupingUnits =  [
@@ -177,10 +177,10 @@ export class MyChart extends Component{
         
         plotOptions: {
             candlestick: {
-                color:'#DF5353',
+                color:'#ffaea1', //#DF5353',
                 lineColor: 'red',
-                upLineColor: 'green', 
-                upColor: '#55BF3B'
+                upLineColor: '#00864e',//'green', 
+                upColor: '#ccf6e4' //'#55BF3B'  
             }
         },
         
@@ -230,10 +230,10 @@ export class MyChart extends Component{
             tooltip: {
                 pointFormat: '<span style="color:{point.color}">●</span>' +
                     '<strong>{point.key}</strong></b>|</b> ' +
-                    'O: <span style="color:{point.color}"><strong>{point.open}</strong></span> ' +
-                    'H: <span style="color:{point.color}"><strong>{point.high}</strong></span> ' +
-                    'L: <span style="color:{point.color}"><strong>{point.low}</strong></span> ' +
-                    'C: <span style="color:{point.color}"><strong>{point.close}</strong></span>'
+                    'O: <span ><strong>{point.open}</strong></span> ' +
+                    'H: <span ><strong>{point.high}</strong></span> ' +
+                    'L: <span ><strong>{point.low}</strong></span> ' +
+                    'C: <span ><strong>{point.close}</strong></span>'
             }
         }, {
             type: 'column',

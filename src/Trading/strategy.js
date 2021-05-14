@@ -128,6 +128,7 @@ export class strategy{
         var underlying=serie['y'].underlying;
         if(!qty||percent_capital) qty=percent_capital*outstanding_capital;
         qty=Math.abs(qty);
+        console.log('qty',qty)
         if (long)qty=-qty;        
         return [strategy.makeTrade(date,underlying,qty,price)]
     }
@@ -198,16 +199,21 @@ export class strategy{
         });
         var profit=0;var losses=0;var gains=0;
         var nbWins=0;var nbLosses=0;
-        var maxGain=0;var maxLoss=0;        
+        var maxGain=0;var maxLoss=0;  
+        var cashflows=[];      
         statements.forEach(s=>{
             if(s.profit>=0){gains+=s.profit;nbWins++;maxGain=(s.profit>maxGain?s.profit:maxGain);}else{losses+=s.profit;nbLosses++;maxLoss=(s.profit<maxLoss?s.profit:maxLoss);}
             profit+=s.profit;
+            s.trades.forEach(t=>
+            cashflows.push({date:strategy.formatDate(t.date),amount:t.cashflow})
+            )
         })
+        var irr=xirr(cashflows);
         var roi=profit/this.initial_capital;
         var rois=statements.map(s=>s.roi)// need to annualize and remove risk free rate
         var volatility=standardDeviation(rois)        
         var sharpe_ratio=roi/volatility;
-        return {profit:profit,roi:roi,gains:gains,losses:losses,nbWins:nbWins,nbLosses:nbLosses,maxLoss:maxLoss,maxGain:maxGain,volatility:volatility,sharpe_ratio:sharpe_ratio,statements:statements};
+        return {nbTrades:nbLosses+nbWins,initial_capital:this.initial_capital,currency:this.currency,irr:irr,profit:profit,roi:roi,gains:gains,losses:losses,nbWins:nbWins,nbLosses:nbLosses,maxLoss:maxLoss,maxGain:maxGain,volatility:volatility,sharpe_ratio:sharpe_ratio,statements:statements};
     }
 
     entry(id,when=(serie,index)=>false,long=true, qty=1, limit=null, stop=null, oca_name='', oca_type='', comment='', alert_message=''){

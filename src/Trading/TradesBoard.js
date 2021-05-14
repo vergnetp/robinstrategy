@@ -69,19 +69,18 @@ export class TradesBoard extends Component {
         })
       })
       this.setState({data:data})
-        }
-       console.log('updated')
+        }       
    }
   
     render(){
    
-      
+     
         return (
-            <div>
+            <div style={{color:'black'}}>
                 <BootstrapTable
-                bootstrap4
+                bootstrap4={true}
                 classes="table table-striped table-sm  "
-                headerClasses="thead-dark"
+                headerClasses="table-sm small bg-secondary text-white border-secondary"
                 keyField="id"
                 data={ this.state.data }
                 columns={ columns }

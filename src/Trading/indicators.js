@@ -10,6 +10,44 @@ export const rsi=(serie,length=14)=>{
     return final;
 }
 
+
+export const sma=(x, y) =>{
+    var sum=x.map(el=>0)
+    for(var j=y-1;j<x.length;j++){
+        for (var i = 0;i< y ;i++){
+            sum[j] = sum[j] + x[j-i] / y
+        }
+    }
+    return sum
+}
+
+export const rma=(src, length) =>{
+var alpha = 1/length
+var sum=src.map(el=>0)
+for(var j=1;j<src.length;j++){
+    sum[j] =  alpha * src[j] + (1 - alpha) * sum[j-1]
+}
+return sum;
+}
+
+export const rsi2=(x, y=14) => {
+    var x=x['y'].values.map(el=>el.close);
+    var u=x.map(el=>0)
+    var d=x.map(el=>0)
+    var rs=x.map(el=>0)
+    for (var j=1;j<x.length;j++){
+        u[j] = Math.max(x[j] - x[j-1], 0) // upward change
+        d[j] = Math.max(x[j-1] - x[j], 0) // downward change
+    }
+    var ru=rma(u, y)
+    console.log(x,u,ru)
+    var rd= rma(d, y)
+    for (j=1;j<x.length;j++){
+        rs[j] = 100 - 100 / (1 +ru[j]/rd[j])
+    }
+    return rs;
+}
+
 // doesn't seem to work
 const rsi_phil=(serie,length=14)=>{
 var y=serie['y'].values;

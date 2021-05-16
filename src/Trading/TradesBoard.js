@@ -65,7 +65,7 @@ export class TradesBoard extends Component {
     var data=[]
     this.props.statement.statements.forEach(s=>{
         s.trades.forEach(t=>{
-            data.push({trade_id:t.trade_id,type:t.event.type,signal:t.event.entry_exit_id+'_'+t.event.index,date:t.date,qty:t.qty,price:t.price,profit:s.profit,roi:s.roi});
+            data.push({trade_id:t.trade_id,type:t.event.type,signal:t.event.reason,date:t.date,qty:t.qty,price:t.price,profit:s.profit,roi:s.roi});
         })
       })
       this.setState({data:data})

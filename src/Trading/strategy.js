@@ -20,8 +20,7 @@ function standardDeviation(values){
       return sum + value;
     }, 0);
   
-    var avg = sum / data.length;
-    console.log(data.length)
+    var avg = sum / data.length;    
     return avg;
   }
 
@@ -50,15 +49,15 @@ export class strategy{
         this.trades=[];         
     }
 
-    entry_exit(entry_exit_id,defineEntryConditions=(serie,index)=>false,defineExitConditions=[(serie,index)=>false],defineEntryTrades=strategy.defaultEntryTrades,defineExitTrades=strategy.unwindTrades){
+    entry_exit(entry_exit_id,defineEntryConditions=(serie,index)=>{return{result:true,reason:''}},defineExitConditions=[(serie,index)=>{return{result:true,reason:''}}],defineEntryTrades=strategy.defaultEntryTrades,defineExitTrades=strategy.unwindTrades){
         // for now only one is allowed (will need a dico of entry_exit and process them all hronologically)
         this.openTrades=[];
         var trade_id=0;// more of a bulk_id
         this.results=this.serie['y'].values.forEach((dummy,i)=>{ 
             //console.log('open trades:',this.openTrades[id])  
             var entrySignal=defineEntryConditions(this.serie,i)                     
-            if(entrySignal){    
-                var entryEvent={entry_exit_id:entry_exit_id,type:'entry signal',index:i};                           
+            if(entrySignal.result){    
+                var entryEvent={entry_exit_id:entry_exit_id,type:'entry signal',index:i,reason:entrySignal.reason};                           
                 this.candidates.push(entryEvent)
                 var lastCapital=this.capital[this.capital.length-1].outstanding_capital;
                 var newTrades=defineEntryTrades(this.serie,i,lastCapital)                
@@ -72,11 +71,12 @@ export class strategy{
                     this.trades=this.trades.concat(newTrades) 
                 }
             }
-            if(!entrySignal){
+            if(!entrySignal.result){
                 var exitTrades=null;
                 defineExitConditions.forEach(f=>{
-                    if(f(this.serie,i)){     
-                        var exitEvent={entry_exit_id:entry_exit_id,type:'exit signal',index:i}           
+                    var exitSignal=f(this.serie,i)
+                    if(exitSignal.result){     
+                        var exitEvent={entry_exit_id:entry_exit_id,type:'exit signal',index:i,reason:exitSignal.reason}           
                         this.candidates.push(exitEvent)
                         if(this.openTrades.length>0){
                             var lastCapital=this.capital[this.capital.length-1].outstanding_capital;
@@ -123,12 +123,13 @@ export class strategy{
     }
    
     static defaultEntryTrades(serie,index,outstanding_capital,long=true,qty=1,percent_capital=null){
+        index=index+1;
+        if (index>serie['y'].values.length-1)return null;
         var date=serie['y'].values[index].date;
-        var price=serie['y'].values[index].close;
+        var price=serie['y'].values[index].open;
         var underlying=serie['y'].underlying;
         if(!qty||percent_capital) qty=percent_capital*outstanding_capital;
-        qty=Math.abs(qty);
-        console.log('qty',qty)
+        qty=Math.abs(qty);        
         if (long)qty=-qty;        
         return [strategy.makeTrade(date,underlying,qty,price)]
     }

@@ -8,6 +8,7 @@ import {Menu} from './Menu';
 import {Container,Row,Card,CardColumns,CardDeck,Col,Jumbotron,Button} from 'react-bootstrap';
 import {Summary} from './Trading/Summary';
 import {Pie} from './Trading/Pie';
+import {strategy} from './Trading/strategy';
 
 
 class App extends Component {
@@ -25,24 +26,26 @@ class App extends Component {
 
         <Jumbotron className=" py-4" style={{backgroundColor:'#d1d1e0'}}>
           <Row >
+          <Col className="d-flex justify-content-center bg-secondary">
+            <div className="p-2">
+              <div>From: {strategy.formatDate(this.state.statement.start_date)}</div>
+              <div>To: {strategy.formatDate(this.state.statement.end_date)}</div>
+              <div>Duration: {this.state.statement.nbDays} days</div>
+              </div>
+            </Col>
             <Col className="d-flex justify-content-center bg-secondary">
               <div className="p-2">
               <div>ROI</div>
-              <div>{this.state.statement.roi.toFixed()} %</div>
-              <div>In {this.state.statement.irr?this.state.statement.irr.days:0} days</div>
-              </div>
-            </Col>
-            <Col className="d-flex justify-content-center bg-secondary">
-            <div className="p-2">
-              <div>Profit</div>
               <div>{this.state.statement.profit.toFixed()} {this.state.statement.currency}</div>
-              <div>In {this.state.statement.irr?this.state.statement.irr.days:0} days</div>
+              <div>{(this.state.statement.roi*100).toFixed(2)} %</div>
+              
               </div>
             </Col>
+            
             <Col className="d-flex justify-content-center bg-secondary">
             <div className="p-2">
-              <div>IRR</div>
-              <div>{this.state.statement.irr?(this.state.statement.irr.rate*365/this.state.statement.irr.days).toFixed():'NaN'} %</div>
+              <div>Roi p.a.</div>
+              <div>{(this.state.statement.roi*36500/this.state.statement.nbDays).toFixed(2)} %</div>
               <div>Annualized</div>
               </div>
             </Col>
@@ -57,16 +60,16 @@ class App extends Component {
 
           <Row className="mt-3 ">         
                 <Col> 
-                    <Summary title={'Gains'} data={this.state.statement.gains.toFixed()+' '+(this.state.statement.currency||'')} up={true} badge={(this.state.statement.gains/this.state.statement.initial_capital*100).toFixed()+'%'}/>
+                    <Summary title={'Gains'} data={this.state.statement.gains.toFixed(2)+' '+(this.state.statement.currency||'')} up={true} badge={(this.state.statement.gains/this.state.statement.initial_capital*100).toFixed(2)+'%'}/>
                 </Col>  
                 <Col>
-                  <Summary title={'Losses'} data={this.state.statement.losses.toFixed()+' '+(this.state.statement.currency||'')} badge={(this.state.statement.losses/this.state.statement.initial_capital*100).toFixed()+'%'}/>
+                  <Summary title={'Losses'} data={this.state.statement.losses.toFixed(2)+' '+(this.state.statement.currency||'')} badge={(this.state.statement.losses/this.state.statement.initial_capital*100).toFixed(2)+'%'}/>
                 </Col> 
                 <Col>
-                  <Summary title={'Max Gain'} data={this.state.statement.maxGain.toFixed()+' '+(this.state.statement.currency||'')}/>
+                  <Summary title={'Max Gain'} data={this.state.statement.maxGain.toFixed(2)+' '+(this.state.statement.currency||'')}/>
                 </Col>  
                 <Col>
-                  <Summary title={'Max Loss'} data={this.state.statement.maxLoss.toFixed()+' '+(this.state.statement.currency||'')}/>
+                  <Summary title={'Max Loss'} data={this.state.statement.maxLoss.toFixed(2)+' '+(this.state.statement.currency||'')}/>
                 </Col>  
                 <Col>
                   <Summary title={'# Wins'} data={this.state.statement.nbWins.toFixed()} up={true} badge={(this.state.statement.nbWins/(this.state.statement.nbTrades)*100).toFixed()+'%'}/>
@@ -75,7 +78,7 @@ class App extends Component {
                   <Summary title={'# Losses'} data={this.state.statement.nbLosses.toFixed()} badge={(this.state.statement.nbLosses/(this.state.statement.nbTrades)*100).toFixed()+'%'}/>
                 </Col> 
                 <Col>                
-                  <Pie/>                
+                  <Pie wins_percent={this.state.statement.nbWins/(this.state.statement.nbTrades)*100} losses_percent={this.state.statement.nbLosses/(this.state.statement.nbTrades)*100}/>                
                 </Col>                
           </Row> 
 

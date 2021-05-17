@@ -25,7 +25,8 @@ const columns = [{
   {
     dataField: 'price',
     text: 'Price',
-    sort: true
+    sort: true,
+    formatter:(p)=>p.toFixed(4),
   },
   {
     dataField: 'qty',
@@ -36,14 +37,14 @@ const columns = [{
     dataField: 'profit',
     text: 'Profit',
     sort: true,
-    formatter:p=>p.toFixed()
+    formatter:p=>p.toFixed(2)
   }
   ,
   {
     dataField: 'roi',
     text: 'ROI',
     sort: true,
-    formatter:r=>(r*100).toFixed()+' %'
+    formatter:r=>(r*100).toFixed(2)+' %'
   }];
 
 const defaultSorted = [{

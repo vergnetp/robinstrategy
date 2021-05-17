@@ -7,16 +7,16 @@ export const Summary=props=>{
     <Card.Header className="card-header pb-0" style={{borderBottom: '0',backgroundColor:'inherit'}}>
         <h6 className="mb-0 mt-2 d-flex align-items-center">{props.title}</h6>
     </Card.Header>
-    <Card.Body className="d-flex align-items-end pt-0">
+    <div className="d-flex align-items-end py-3 px-3">
         <Row className="flex-grow-1 ">
             <Col className="col">
-                <div className="fs-4 font-weight-normal text-sans-serif text-700 line-height-1 mb-1">{props.data}</div>
+                <div className="fs-6 font-weight-normal text-sans-serif text-600 line-height-1 mb-1">{props.data}</div>
                 {props.badge?
                 <Badge style={badgeStyle}  className="fs--2">{props.badge}</Badge>:
                 <span>&nbsp;</span>
                 }
             </Col>
         </Row>
-    </Card.Body>
+    </div>
 </Card>
 )}

@@ -9,22 +9,21 @@ function cleanDate(s){
     return res;
 }
 
-export const getHistoSerie=async (fileName='FX_EURGBP, 5.csv')=>{   
+export const getHistoSerie=async (fileName='test.csv')=>{   
     var file=await fetch(fileName)  
     var text=await file.text()     
     var lines=text.split('\n'); 
-    var cutoff=1620622800000-2*60*60*1000
-    var cutoff2=cleanDate('20210514 050500')
+    var cutoff=null;//cleanDate('20210101 050500')
+    var cutoff2=null;//cleanDate('20210514 050500')
     //lines=lines.slice(0,1000)  // todo: dynamic load
     var ohlc=[];var volume=[];var serie=[];
     var oldDate=0;
     lines.forEach((l,i)=>{
         if(l&&l!==''){
             var tokens=l.split(','); 
-            var newDate=parseFloat(tokens[0])*1000 +1000*60*60
+            var newDate=parseFloat(tokens[0])*1000 
            
-            if((newDate>oldDate)&&(newDate>=cutoff)&&(newDate<=cutoff2)){
-                if (oldDate===0)alert(newDate)
+            if((newDate>oldDate)&&(cutoff===null||(newDate>=cutoff))&&(cutoff2===null||(newDate<=cutoff2))){               
                 oldDate=newDate;
                 var open=parseFloat(tokens[1]);var high=parseFloat(tokens[2]);var low=parseFloat(tokens[3]);var close=parseFloat(tokens[4]);
                 var vol=Math.abs(parseFloat(tokens[1])-parseFloat(tokens[4]))*1000//parseFloat(tokens[5]) 

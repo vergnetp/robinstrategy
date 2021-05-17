@@ -39,14 +39,67 @@ export const rsi2=(x, y=14) => {
         u[j] = Math.max(x[j] - x[j-1], 0) // upward change
         d[j] = Math.max(x[j-1] - x[j], 0) // downward change
     }
-    var ru=rma(u, y)
-    console.log(x,u,ru)
+    var ru=rma(u, y)    
     var rd= rma(d, y)
     for (j=1;j<x.length;j++){
         rs[j] = 100 - 100 / (1 +ru[j]/rd[j])
     }
     return rs;
 }
+
+export const ascending_channel=(x) => {
+    var x=x['y'].values.map(el=>el);
+    var result=x.map(el=>null)
+    var bottom_first=null;var bottom_second=null; 
+    function predict(a,b,c){
+        var beta=(b.low-a.low)/(b.date-a.date)            
+        var intercept=a.low;
+        var forecast=intercept+beta*(c.date-a.date);
+        return forecast;
+    } 
+    x.forEach((el,i)=>{
+        if(!bottom_first||el.low<bottom_first.low){
+            bottom_first={index:i,...el};
+            bottom_second=null;                 
+        }else{
+            if(!bottom_second||el.low<bottom_second.low){
+                bottom_second={index:i,...el} 
+            }
+            else{
+                var min=Math.min(el.open,el.close)
+                var forecast=predict(bottom_first,bottom_second,el)               
+                if(el.low<bottom_second.low||min<forecast){
+                    bottom_second={index:i,...el} 
+                }else{
+                    if(el.low<=forecast&&min>=forecast){
+                        var beta=(bottom_second.low-bottom_first.low)/(bottom_second.date-bottom_first.date)
+                        var intercept=bottom_first.low
+                        var ob={tops:[],bottom_first:bottom_first,bottom_second:bottom_second,bottom_third:{index:i,...el},forecast:forecast,beta:beta,intercept:intercept}
+                        //we found a bottom trendline. Now let's work on the top trendline
+                        var maxmax=0;var maxmax_date=null;
+                        for(var j=bottom_first.index;j<i;j++){
+                            var max=Math.max(x[j].open,x[j].close)
+                            if(max>maxmax){
+                                maxmax=max;
+                                maxmax_date=x[j].date
+                            }
+                        }
+                        for(var j=bottom_first.index;j<i;j++){
+                            max=Math.max(x[j].open,x[j].close)
+                            forecast=beta*(x[j].date-maxmax_date)+maxmax
+                            if(forecast<=x[j].high&&forecast>=max){
+                                ob.tops.push({index:j,...x[j]})
+                            }
+                        }
+                        result[i]={success:ob.tops.length>1,...ob}
+                    }
+                }
+            }
+        }  
+    })
+    return result;
+}
+
 
 // doesn't seem to work
 const rsi_phil=(serie,length=14)=>{

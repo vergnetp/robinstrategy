@@ -9,24 +9,20 @@ const exit=(serie,index)=>{
 } */
 
 const enter=(serie,index)=>{
-    return({result:(index>0)&&(serie['y'].values[index].close<0.858&&(serie['y'].values[index-1].close>0.858)),reason:'close: '+serie['y'].values[index].close+'<0.858 at index '+index})
+    return({result:(index>0)&&(serie['y'].values[index].close<0.858&&(serie['y'].values[index-1].close>0.858)),reason:'close: '+serie['y'].values[index].close.toFixed(4)+'<0.858 at index '+index})
 }
 const exit=(serie,index)=>{
-    return({result:(index>0)&&(serie['y'].values[index].close>0.86&&(serie['y'].values[index-1].close<0.86)),reason:'close: '+serie['y'].values[index].close+'>0.86 at index '+index})
+    return({result:(index>0)&&(serie['y'].values[index].close>0.86&&(serie['y'].values[index-1].close<0.86)),reason:'close: '+serie['y'].values[index].close.toFixed(4)+'>0.86 at index '+index})
 }
 
 export const test=async(serie)=>{    
-    var orsi=indicators.rsi(serie)
-    var rsi=indicators.rsi2(serie)
-    console.log(orsi,rsi)
-    serie['rsi']={underlying:serie['y'].underlying,values:rsi};
-    console.log('pppp',serie)
+    var alors=indicators.ascending_channel(serie)
+    console.log(alors)
+    var rsi=indicators.rsi2(serie)   
+    serie['rsi']={underlying:serie['y'].underlying,values:rsi};  
     var strat=new strategy(serie,'test',100000);
-    strat.entry_exit('random',enter,[exit],(serie,index)=>strategy.defaultEntryTrades(serie,index,100000,true,10000))
-    console.log('signals',strat.candidates)
-    console.log('trades',strat.trades)
-    console.log('open trades',strat.openTrades)
+    strat.entry_exit('random',enter,[exit],(serie,index)=>strategy.defaultEntryTrades(serie,index,100000,true,10000))   
     var statements=strat.computeStatements();
-    console.log('statement',strat.computeBuyAndHoldStatements(),statements) 
+    console.log('strategy',strat) 
     return statements
 }

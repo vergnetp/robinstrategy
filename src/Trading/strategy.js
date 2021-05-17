@@ -35,9 +35,11 @@ const getPrice=(serie,startingIndex,stop=null,limit=null,long=true)=>{
 }
 
 export class strategy{
-    constructor(serie,title,initial_capital=1000, currency='EUR',slippage=0, commission_type='%', commission_value=0.01){
+    constructor(serie,title,initial_capital=1000,start_date=null,end_date=null, currency='EUR',slippage=0, commission_type='%', commission_value=0.01){
         this.title=title
         this.initial_capital=initial_capital
+        this.start_date=strategy.unixDate(start_date)
+        this.end_date=strategy.unixDate(end_date)
         this.currency=currency
         this.slippage=slippage
         this.commision_type=commission_type;
@@ -46,17 +48,28 @@ export class strategy{
         this.candidates=[];    
         this.capital=[{date:this.serie['y'].values[0].date,outstanding_capital:initial_capital}];  
         this.openTrades=[]; 
-        this.trades=[];         
+        this.trades=[];  
+        if(!this.start_date)this.start_date=strategy.unixDate(this.serie['y'].values[0].date)
+        if(!this.end_date)this.end_date=strategy.unixDate(this.serie['y'].values[this.serie['y'].values.length-1].date)       
+    }
+
+    static unixDate(date){
+        //todo improve that
+        return date
+    }
+
+    checkDate(date){   
+        var uDate=strategy.unixDate(date)    
+        return ((this.start_date&&uDate>=this.start_date)||!this.start_date) && ((this.end_date&&uDate<=this.end_date)||!this.end_date)
     }
 
     entry_exit(entry_exit_id,defineEntryConditions=(serie,index)=>{return{result:true,reason:''}},defineExitConditions=[(serie,index)=>{return{result:true,reason:''}}],defineEntryTrades=strategy.defaultEntryTrades,defineExitTrades=strategy.unwindTrades){
-        // for now only one is allowed (will need a dico of entry_exit and process them all hronologically)
+        // for now only one is allowed (will need a dico of entry_exit and process them all chronologically)
         this.openTrades=[];
         var trade_id=0;// more of a bulk_id
-        this.results=this.serie['y'].values.forEach((dummy,i)=>{ 
-            //console.log('open trades:',this.openTrades[id])  
+        this.results=this.serie['y'].values.forEach((val,i)=>{            
             var entrySignal=defineEntryConditions(this.serie,i)                     
-            if(entrySignal.result){    
+            if(entrySignal.result && this.checkDate(val.date)){    
                 var entryEvent={entry_exit_id:entry_exit_id,type:'entry signal',index:i,reason:entrySignal.reason};                           
                 this.candidates.push(entryEvent)
                 var lastCapital=this.capital[this.capital.length-1].outstanding_capital;
@@ -71,7 +84,7 @@ export class strategy{
                     this.trades=this.trades.concat(newTrades) 
                 }
             }
-            if(!entrySignal.result){
+            if(!entrySignal.result && this.checkDate(val.date)){
                 var exitTrades=null;
                 defineExitConditions.forEach(f=>{
                     var exitSignal=f(this.serie,i)
@@ -110,11 +123,9 @@ export class strategy{
                 trade_price:trade.price,
                 price:serie[k].values[index].close,
                 qty:-trade.qty,
-                cashflow:-trade.qty*serie[k].values[index].close,
-                underlying:trade.underlying
+                cashflow:-trade.qty*serie[k].values[index].close               
             })
-        })
-        //console.log(index,entry_trades,exit_trades)
+        })       
        return exit_trades;
     }
 
@@ -124,6 +135,7 @@ export class strategy{
    
     static defaultEntryTrades(serie,index,outstanding_capital,long=true,qty=1,percent_capital=null){
         index=index+1;
+        // TODO use stop/limit
         if (index>serie['y'].values.length-1)return null;
         var date=serie['y'].values[index].date;
         var price=serie['y'].values[index].open;
@@ -136,10 +148,16 @@ export class strategy{
 
     close(id=null,index=null){
         var ids=[id]
-        if(!id) ids=this.openTrades.map(t=>t.trade_id)
-        console.log('ids',ids)
+        if(!id) ids=this.openTrades.map(t=>t.trade_id)        
         ids.forEach(id=>{
-            if(!index) index=this.serie['y'].values.length-1;
+            if(!index) {
+                if(this.end_date){
+                    index=this.serie['y'].values.indexOf(v=>strategy.unixDate(v.date)===this.end_date)
+                }
+                if(!index||index<0){
+                    index=this.serie['y'].values.length-1;
+                }
+            }
             var exitTrades=strategy.unwindTrades(this.serie,index,null,this.openTrades)
             exitTrades.forEach((trade,i)=>{
                 exitTrades[i]={type:'close',...trade,event:{id:id,type:'close',index:index}}
@@ -152,6 +170,7 @@ export class strategy{
     }
 
     static formatDate(d){
+        if(!d)return d
         var date=new Date(d)
         var dateString = new Date(date.getTime() - (date.getTimezoneOffset() * 60000 ))
                     .toISOString()
@@ -209,12 +228,13 @@ export class strategy{
             cashflows.push({date:strategy.formatDate(t.date),amount:t.cashflow})
             )
         })
-        var irr=xirr(cashflows);
+        var irr=null;//xirr(cashflows);
         var roi=profit/this.initial_capital;
         var rois=statements.map(s=>s.roi)// need to annualize and remove risk free rate
         var volatility=standardDeviation(rois)        
         var sharpe_ratio=roi/volatility;
-        return {nbTrades:nbLosses+nbWins,initial_capital:this.initial_capital,currency:this.currency,irr:irr,profit:profit,roi:roi,gains:gains,losses:losses,nbWins:nbWins,nbLosses:nbLosses,maxLoss:maxLoss,maxGain:maxGain,volatility:volatility,sharpe_ratio:sharpe_ratio,statements:statements};
+        var nbDays=Math.ceil((this.end_date-this.start_date)/(1000*60*60*24))
+        return {start_date:this.start_date,end_date:this.end_date,nbDays:nbDays,nbTrades:nbLosses+nbWins,initial_capital:this.initial_capital,currency:this.currency,irr:irr,profit:profit,roi:roi,gains:gains,losses:losses,nbWins:nbWins,nbLosses:nbLosses,maxLoss:maxLoss,maxGain:maxGain,volatility:volatility,sharpe_ratio:sharpe_ratio,statements:statements};
     }
 
     entry(id,when=(serie,index)=>false,long=true, qty=1, limit=null, stop=null, oca_name='', oca_type='', comment='', alert_message=''){

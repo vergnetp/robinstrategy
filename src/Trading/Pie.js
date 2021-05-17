@@ -48,11 +48,11 @@ export const Pie=props=>{
                 colorByPoint: true,
                 data: [{
                     name: 'Wins',
-                    y: 0.6,  
+                    y: props.wins_percent,  
                     color:'#ccf6e4'                  
                 }, {
                     name: 'Losses',
-                    y: 0.4,
+                    y: props.losses_percent,
                     color:'#ffaea1' //'#DF5353'
                 }             
                 ]}]

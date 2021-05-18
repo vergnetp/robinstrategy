@@ -66,9 +66,9 @@ export class MyChart extends Component{
       
        if(!this.internalChart)return;       
         var series = this.internalChart.get(id);  
-        console.log(id,e.target.value)  
+       
         if (series) {     
-            console.log(id,e.target.value)      
+             
             series.remove(false);
             
             this.internalChart.addSeries({
@@ -279,12 +279,12 @@ export class MyChart extends Component{
         },
      
         {
-            type: 'pc',
+            type: 'bb',
             id: 'overlays',
             linkedTo: 'aapl',
             yAxis: 0
         }, {
-            type: 'macd',
+            type: 'aroonoscillator',
             yAxis: 2,
             id:'oscillators',
             linkedTo: 'aapl'
@@ -323,14 +323,14 @@ export class MyChart extends Component{
              <Col xs={4}>
       <Form.Control size="sm" as="select" id="overlays" onChange={e=>this.onSelectChange(e,'overlays')}>
         <option value="abands">Acceleration Bands</option>
-        <option value="bb">Bollinger Bands</option>
+        <option selected="selected" value="bb">Bollinger Bands</option>
         <option value="dema">DEMA (Double Exponential Moving Average)</option>
         <option value="ema">EMA (Exponential Moving Average)</option>
         <option value="ikh">Ichimoku Kinko Hyo</option>
         <option value="keltnerchannels">Keltner Channels</option>
         <option value="linearRegression">Linear Regression</option>
         <option value="pivotpoints">Pivot Points</option>
-        <option value="pc" selected="selected">Price Channel</option>
+        <option value="pc" >Price Channel</option>
         <option value="priceenvelopes">Price Envelopes</option>
         <option value="psar">PSAR (Parabolic SAR)</option>
         <option value="sma">SMA (Simple Moving Average)</option>
@@ -344,10 +344,10 @@ export class MyChart extends Component{
         </Col>
         <Col xs={4}>
       <Form.Control size="sm" as="select" id="oscillators" onChange={e=>this.onSelectChange(e,'oscillators')}>
-        <option value="apo">Absolute price indicator</option>
+        <option  value="apo">Absolute price indicator</option>
         {/*<option value="ad">A/D (Accumulation/Distribution)</option>*/}
         <option value="aroon">Aroon</option>
-        <option value="aroonoscillator">Aroon oscillator</option>
+        <option selected="selected" value="aroonoscillator">Aroon oscillator</option>
         <option value="atr">ATR (Average True Range)</option>
         <option value="ao">Awesome oscillator</option>
         <option value="cci">CCI (Commodity Channel Index)</option>
@@ -361,7 +361,7 @@ export class MyChart extends Component{
         <option value="linearRegressionIntercept">Linear Regression Intercept</option>
         <option value="linearRegressionSlope">Linear Regression Slope</option>
         {/*<option value="klinger">Klinger Oscillator</option>*/}
-        <option value="macd" selected="selected">MACD (Moving Average Convergence Divergence)</option>
+        <option value="macd" >MACD (Moving Average Convergence Divergence)</option>
         {/*<option value="mfi">MFI (Money Flow Index)</option>*/}
         <option value="momentum">Momentum</option>
         <option value="natr">NATR (Normalized Average True Range)</option>

@@ -14,7 +14,7 @@ import {strategy} from './Trading/strategy';
 class App extends Component {
   state={serie:{serie:[],ohlc:[],volume:[]},statement:{roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}}
   async componentDidMount(){
-    var serie=await getHistoSerie();
+    var serie=await getHistoSerie();// test
     var statement=await test({'y':{underlying:'EUR/GBP',values:serie.serie}});
     this.setState({serie:serie,statement:statement})
   }

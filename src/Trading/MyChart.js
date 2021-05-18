@@ -1,7 +1,7 @@
 import React,{Component} from 'react';
 import Highcharts from 'highcharts/highstock';
 import HighchartsReact from 'highcharts-react-official';
-import StockTools from 'highcharts/modules/stock-tools';
+//import StockTools from 'highcharts/modules/stock-tools';
 import Annotations from 'highcharts/modules/annotations-advanced';
 import FullScreen from 'highcharts/modules/full-screen';
 import loadStock from 'highcharts/modules/stock'
@@ -15,7 +15,7 @@ import Exporting from 'highcharts/modules/exporting';
 import PriceIndicator from 'highcharts/modules/price-indicator'
 
 // Initialize exporting module.
-StockTools(Highcharts);
+//StockTools(Highcharts);
 Annotations(Highcharts);
 loadStock(Highcharts);
 Drag(Highcharts);
@@ -336,8 +336,8 @@ export class MyChart extends Component{
         <option value="sma">SMA (Simple Moving Average)</option>
         <option value="supertrend">Super Trend</option>
         <option value="tema">TEMA (Triple Exponential Moving Average)</option>
-        <option value="vbp">VbP (Volume by Price)</option>
-        <option value="vwap">WMA (Weighted Moving Average)</option>
+        {/*<option value="vbp">VbP (Volume by Price)</option>
+        <option value="vwap">WMA (Weighted Moving Average)</option>*/}
         <option value="wma">VWAP (Volume Weighted Average Price)</option>
         <option value="zigzag">Zig Zag</option>
         </Form.Control>     
@@ -345,13 +345,13 @@ export class MyChart extends Component{
         <Col xs={4}>
       <Form.Control size="sm" as="select" id="oscillators" onChange={e=>this.onSelectChange(e,'oscillators')}>
         <option value="apo">Absolute price indicator</option>
-        <option value="ad">A/D (Accumulation/Distribution)</option>
+        {/*<option value="ad">A/D (Accumulation/Distribution)</option>*/}
         <option value="aroon">Aroon</option>
         <option value="aroonoscillator">Aroon oscillator</option>
         <option value="atr">ATR (Average True Range)</option>
         <option value="ao">Awesome oscillator</option>
         <option value="cci">CCI (Commodity Channel Index)</option>
-        <option value="chaikin">Chaikin</option>
+        {/*<option value="chaikin">Chaikin</option>*/}
         <option value="cmf">CMF (Chaikin Money Flow)</option>
         <option value="disparityindex">Disparity Index</option>
         <option value="cmo">CMO (Chande Momentum Oscillator)</option>
@@ -360,12 +360,12 @@ export class MyChart extends Component{
         <option value="linearRegressionAngle">Linear Regression Angle</option>
         <option value="linearRegressionIntercept">Linear Regression Intercept</option>
         <option value="linearRegressionSlope">Linear Regression Slope</option>
-        <option value="klinger">Klinger Oscillator</option>
+        {/*<option value="klinger">Klinger Oscillator</option>*/}
         <option value="macd" selected="selected">MACD (Moving Average Convergence Divergence)</option>
-        <option value="mfi">MFI (Money Flow Index)</option>
+        {/*<option value="mfi">MFI (Money Flow Index)</option>*/}
         <option value="momentum">Momentum</option>
         <option value="natr">NATR (Normalized Average True Range)</option>
-        <option value="obv">OBV (On-Balance Volume)</option>
+        {/*<option value="obv">OBV (On-Balance Volume)</option>*/}
         <option value="ppo">Percentage Price oscillator</option>
         <option value="roc">RoC (Rate of Change)</option>
         <option value="rsi">RSI (Relative Strength Index)</option>

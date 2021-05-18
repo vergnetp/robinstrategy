@@ -290,11 +290,11 @@ export class MyChart extends Component{
         }, 
         {
             type: 'flags',
-            data: this.props.statement.trades.map(t=>{return{
+            data: this.props.statement&&this.props.statement.statements.trades?this.props.statement.statements[0].trades.map(t=>{return{
                 x: t.date,
                 title: 'T',
                 text: 'Shape: "squarepin"'
-            }}),
+            }}):[],
             onSeries: 'dataseries',
             shape: 'squarepin',
             width: 16

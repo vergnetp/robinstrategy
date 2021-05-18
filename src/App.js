@@ -53,7 +53,7 @@ class App extends Component {
         </Jumbotron>
 
           <Card className="mt-4 p-3">
-            <div  className="chart my-3">            
+            <div  className="ochart mb-3">            
               <MyChart serie={this.state.serie}/>                
             </div>
           </Card>

@@ -4,21 +4,27 @@ import HighchartsReact from 'highcharts-react-official';
 import StockTools from 'highcharts/modules/stock-tools';
 import Annotations from 'highcharts/modules/annotations-advanced';
 import FullScreen from 'highcharts/modules/full-screen';
+import loadStock from 'highcharts/modules/stock'
 import Indicators from 'highcharts/indicators/indicators-all';
+import Ad from 'highcharts/indicators/accumulation-distribution'
 import 'highcharts/css/annotations/popup.css'
-
+import {Form,Row,Col} from 'react-bootstrap';
 import Drag from 'highcharts/modules/drag-panes'
 import 'highcharts/css/stocktools/gui.css'
 import Exporting from 'highcharts/modules/exporting';
 import PriceIndicator from 'highcharts/modules/price-indicator'
+
 // Initialize exporting module.
-//StockTools(Highcharts);
+StockTools(Highcharts);
 Annotations(Highcharts);
+loadStock(Highcharts);
 Drag(Highcharts);
 FullScreen(Highcharts);
 Indicators(Highcharts);
-//Exporting(Highcharts);
+//IndicatorsAll(Highcharts);
+Exporting(Highcharts);
 PriceIndicator(Highcharts);
+Ad(Highcharts)
 
 const groupingUnits =  [
  [
@@ -46,20 +52,38 @@ const textColor='black'//'#339cff';
 export class MyChart extends Component{
     constructor(props){
         super(props) 
-        this.chart=React.createRef();   
+        this.internalChart=null;//React.createRef();   
     }    
     
     componentDidMount() {
-        let chartObj = this.chart.current.chart;
-    
+        let chartObj = this.internalChart
+        if(!chartObj)return;
         chartObj.showLoading();
         setTimeout(() => chartObj.hideLoading(), 200);
       }
     
+    onSelectChange=(e,id)=>{
+      
+       if(!this.internalChart)return;       
+        var series = this.internalChart.get(id);  
+        console.log(id,e.target.value)  
+        if (series) {     
+            console.log(id,e.target.value)      
+            series.remove(false);
+            
+            this.internalChart.addSeries({
+                type: e.target.value,
+                linkedTo: 'aapl',
+                yAxis:id==='oscillators'?2:0,
+                id: id
+            });
+        }
+    } 
+
+     
     render () { 
         
-        const options = {
-    
+        const options = {   
 
             scrollbar: {
                 barBackgroundColor: ' #d1d1e0',
@@ -75,6 +99,8 @@ export class MyChart extends Component{
                 trackBorderColor: 'silver',
                 trackBorderRadius: 7
             },
+
+           
         
             navigator:{maskFill:'rgba(204, 230, 255,0.3)',series:{lineColor:textColor}},
         
@@ -158,7 +184,8 @@ export class MyChart extends Component{
             lineWidth: 2,
             resize: {
                 enabled: true
-            },    
+            },  
+            
         }, {
             visible:false,
             labels: {
@@ -167,12 +194,15 @@ export class MyChart extends Component{
             },
             title: {
                 text: 'Volume'
-            },
-            top: '65%',
-            height: '35%',
+            },           
+            top: '60%',
+            height: '20%',
             offset: 0,
             lineWidth: 2,
             color:'black',    
+        },{
+            top: '80%',
+            height: '20%'
         }],
         
         plotOptions: {
@@ -223,6 +253,7 @@ export class MyChart extends Component{
         series: [{
             type: 'candlestick',
             name: 'EUR/GBP',
+            id:'aapl',
             data: this.props.serie.ohlc,
             dataGrouping: {
                 units: groupingUnits
@@ -239,24 +270,117 @@ export class MyChart extends Component{
             type: 'column',
             name: 'Volume',
             data: this.props.serie.volume,
-            yAxis: 1,
+            yAxis: 1,            
             dataGrouping: {
                 units: groupingUnits
             },
             color:textColor,
             tooltip:{valueDecimals:2,valueSuffix:'K' }
-        }]
+        },
+     
+        {
+            type: 'pc',
+            id: 'overlays',
+            linkedTo: 'aapl',
+            yAxis: 0
+        }, {
+            type: 'macd',
+            yAxis: 2,
+            id:'oscillators',
+            linkedTo: 'aapl'
+        }, /*
+        {        
+            yAxis: 0,
+            color:'black',
+            data:this.props.serie.volume.map(el=>[el[0],120])
+        },
+       
+        {
+            type: 'flags',
+            data: [{
+                x: this.props.serie.volume[2][0],
+                title: 'A',
+                text: 'Shape: "squarepin"'
+            }, {
+                x: this.props.serie.volume[4][0],
+                title: 'B',
+                text: 'Shape: "squarepin"'
+            }],
+            onSeries: 'dataseries',
+            shape: 'squarepin',
+            width: 16
+        }
+        */
+        ]    
     
-          };
+    };
 
           
     return (
         <div>
+        <Row className="my-3">
+            
+             <Col xs={4}>
+      <Form.Control size="sm" as="select" id="overlays" onChange={e=>this.onSelectChange(e,'overlays')}>
+        <option value="abands">Acceleration Bands</option>
+        <option value="bb">Bollinger Bands</option>
+        <option value="dema">DEMA (Double Exponential Moving Average)</option>
+        <option value="ema">EMA (Exponential Moving Average)</option>
+        <option value="ikh">Ichimoku Kinko Hyo</option>
+        <option value="keltnerchannels">Keltner Channels</option>
+        <option value="linearRegression">Linear Regression</option>
+        <option value="pivotpoints">Pivot Points</option>
+        <option value="pc" selected="selected">Price Channel</option>
+        <option value="priceenvelopes">Price Envelopes</option>
+        <option value="psar">PSAR (Parabolic SAR)</option>
+        <option value="sma">SMA (Simple Moving Average)</option>
+        <option value="supertrend">Super Trend</option>
+        <option value="tema">TEMA (Triple Exponential Moving Average)</option>
+        <option value="vbp">VbP (Volume by Price)</option>
+        <option value="vwap">WMA (Weighted Moving Average)</option>
+        <option value="wma">VWAP (Volume Weighted Average Price)</option>
+        <option value="zigzag">Zig Zag</option>
+        </Form.Control>     
+        </Col>
+        <Col xs={4}>
+      <Form.Control size="sm" as="select" id="oscillators" onChange={e=>this.onSelectChange(e,'oscillators')}>
+        <option value="apo">Absolute price indicator</option>
+        <option value="ad">A/D (Accumulation/Distribution)</option>
+        <option value="aroon">Aroon</option>
+        <option value="aroonoscillator">Aroon oscillator</option>
+        <option value="atr">ATR (Average True Range)</option>
+        <option value="ao">Awesome oscillator</option>
+        <option value="cci">CCI (Commodity Channel Index)</option>
+        <option value="chaikin">Chaikin</option>
+        <option value="cmf">CMF (Chaikin Money Flow)</option>
+        <option value="disparityindex">Disparity Index</option>
+        <option value="cmo">CMO (Chande Momentum Oscillator)</option>
+        <option value="dmi">DMI (Directional Movement Index)</option>
+        <option value="dpo">Detrended price</option>
+        <option value="linearRegressionAngle">Linear Regression Angle</option>
+        <option value="linearRegressionIntercept">Linear Regression Intercept</option>
+        <option value="linearRegressionSlope">Linear Regression Slope</option>
+        <option value="klinger">Klinger Oscillator</option>
+        <option value="macd" selected="selected">MACD (Moving Average Convergence Divergence)</option>
+        <option value="mfi">MFI (Money Flow Index)</option>
+        <option value="momentum">Momentum</option>
+        <option value="natr">NATR (Normalized Average True Range)</option>
+        <option value="obv">OBV (On-Balance Volume)</option>
+        <option value="ppo">Percentage Price oscillator</option>
+        <option value="roc">RoC (Rate of Change)</option>
+        <option value="rsi">RSI (Relative Strength Index)</option>
+        <option value="slowstochastic">Slow Stochastic</option>
+        <option value="stochastic">Stochastic</option>
+        <option value="trix">TRIX</option>
+        <option value="williamsr">Williams %R</option> 
+      </Form.Control>     
+      </Col>
+    </Row>
             <HighchartsReact
             highcharts={Highcharts}
             constructorType={'stockChart'}
             options={options}           
-            ref={this.chart}
+            callback={chart=>this.internalChart=chart}
             />
         </div>)
 }}

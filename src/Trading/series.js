@@ -9,7 +9,7 @@ function cleanDate(s){
     return res;
 }
 
-export const getHistoSerie=async (fileName='test.csv')=>{   
+export const getHistoSerie=async (fileName='FX_EURGBP, 5.csv')=>{   
     var file=await fetch(fileName)  
     var text=await file.text()     
     var lines=text.split('\n'); 

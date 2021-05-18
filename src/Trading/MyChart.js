@@ -287,29 +287,19 @@ export class MyChart extends Component{
             yAxis: 2,
             id:'oscillators',
             linkedTo: 'aapl'
-        }, /*
-        {        
-            yAxis: 0,
-            color:'black',
-            data:this.props.serie.volume.map(el=>[el[0],120])
-        },
-       
+        }, 
         {
             type: 'flags',
-            data: [{
-                x: this.props.serie.volume[2][0],
-                title: 'A',
+            data: this.props.statement.trades.map(t=>{return{
+                x: t.date,
+                title: 'T',
                 text: 'Shape: "squarepin"'
-            }, {
-                x: this.props.serie.volume[4][0],
-                title: 'B',
-                text: 'Shape: "squarepin"'
-            }],
+            }}),
             onSeries: 'dataseries',
             shape: 'squarepin',
             width: 16
         }
-        */
+       
         ]    
     
     };

@@ -276,8 +276,7 @@ export class MyChart extends Component{
             },
             color:textColor,
             tooltip:{valueDecimals:2,valueSuffix:'K' }
-        },
-     
+        },     
         {
             type: 'bb',
             id: 'overlays',

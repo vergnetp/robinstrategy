@@ -80,8 +80,10 @@ export class MyChart extends Component{
         }
     } 
 
-     
+  
+
     render () { 
+       
         
         const options = {   
 
@@ -278,7 +280,7 @@ export class MyChart extends Component{
             tooltip:{valueDecimals:2,valueSuffix:'K' }
         },     
         {
-            type: 'bb',
+            type: 'scatter',
             id: 'overlays',
             linkedTo: 'aapl',
             yAxis: 0
@@ -290,14 +292,23 @@ export class MyChart extends Component{
         }, 
         {
             type: 'flags',
-            data: this.props.statement&&this.props.statement.statements.trades?this.props.statement.statements[0].trades.map(t=>{return{
-                x: t.date,
-                title: 'T',
-                text: 'Shape: "squarepin"'
-            }}):[],
+            data: this.props.trades?this.props.trades.map(t=>{return{x:t.date,title:t.trade_id,text:'Trade #'+t.trade_id+' ('+t.qty+' @ '+t.price.toFixed(2)+'): '+t.event.reason}}):[],
             onSeries: 'dataseries',
             shape: 'squarepin',
-            width: 16
+            width: 16,
+            yAxis:0,
+            color: Highcharts.getOptions().colors[0], // same as onSeries
+            fillColor: Highcharts.getOptions().colors[0],
+            onSeries: 'aapl',
+            width: 16,
+            style: { // text style
+                color: 'white'
+            },
+            states: {
+                hover: {
+                    fillColor: '#395C84' // darker
+                }
+            }
         }
        
         ]    
@@ -311,8 +322,9 @@ export class MyChart extends Component{
             
              <Col xs={4}>
       <Form.Control size="sm" as="select" id="overlays" onChange={e=>this.onSelectChange(e,'overlays')}>
+        <option selected="selected" value="scatter">None</option>
         <option value="abands">Acceleration Bands</option>
-        <option selected="selected" value="bb">Bollinger Bands</option>
+        <option  value="bb">Bollinger Bands</option>
         <option value="dema">DEMA (Double Exponential Moving Average)</option>
         <option value="ema">EMA (Exponential Moving Average)</option>
         <option value="ikh">Ichimoku Kinko Hyo</option>

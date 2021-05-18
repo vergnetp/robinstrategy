@@ -54,7 +54,7 @@ class App extends Component {
 
           <Card className="mt-4 p-3">
             <div  className="ochart mb-3">            
-              <MyChart serie={this.state.serie} statement={this.state.statement}/>                
+              <MyChart serie={this.state.serie} trades={this.state.statement.trades}/>                
             </div>
           </Card>
 

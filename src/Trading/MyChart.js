@@ -13,7 +13,7 @@ import Drag from 'highcharts/modules/drag-panes'
 import 'highcharts/css/stocktools/gui.css'
 import Exporting from 'highcharts/modules/exporting';
 import PriceIndicator from 'highcharts/modules/price-indicator'
-
+window.Highcharts=Highcharts
 // Initialize exporting module.
 //StockTools(Highcharts);
 Annotations(Highcharts);
@@ -108,6 +108,7 @@ export class MyChart extends Component{
         
             chart: {
                 styledMode:false,
+                zoomType: 'x',
                 //marginLeft:'50px',
                 //marginRight:'50px'
             },
@@ -290,26 +291,29 @@ export class MyChart extends Component{
             id:'oscillators',
             linkedTo: 'aapl'
         }, 
-        {
+       {
             type: 'flags',
-            data: this.props.trades?this.props.trades.map(t=>{return{x:t.date,title:t.trade_id,text:'Trade #'+t.trade_id+' ('+t.qty+' @ '+t.price.toFixed(2)+'): '+t.event.reason}}):[],
+            data:  this.props.trades?this.props.trades.map(t=>{return{fillColor:Highcharts.getOptions().colors[t.trade_id]/*t.event.type==='entry signal'?'green':'red'*/,labelrank:t.trade_id,x:t.date,title:t.trade_id,text:'Trade #'+t.trade_id+' ('+t.qty+' @ '+t.price.toFixed(2)+'): '+t.event.reason}}):[],
             onSeries: 'dataseries',
             shape: 'squarepin',
             width: 16,
             yAxis:0,
-            color: Highcharts.getOptions().colors[0], // same as onSeries
-            fillColor: Highcharts.getOptions().colors[0],
+            color: Highcharts.getOptions().colors[1], 
+            fillColor: 'green',//Highcharts.getOptions().colors[0],
             onSeries: 'aapl',
             width: 16,
-            style: { // text style
+            style: { 
                 color: 'white'
             },
+            cursor:'pointer',
             states: {
                 hover: {
                     fillColor: '#395C84' // darker
                 }
             }
-        }
+            
+        },       
+        
        
         ]    
     

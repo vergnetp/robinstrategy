@@ -9,11 +9,14 @@ import {Container,Row,Card,CardColumns,CardDeck,Col,Jumbotron,Button} from 'reac
 import {Summary} from './Trading/Summary';
 import {Pie} from './Trading/Pie';
 import {strategy} from './Trading/strategy';
-
+import {Poc} from './Poc/Kitchen';
 
 class App extends Component {
-  state={serie:{serie:[],ohlc:[],volume:[]},statement:{roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}}
-  async componentDidMount(){
+  constructor(props){
+    super(props)
+  this.state={showPoc:false,serie:{serie:[],ohlc:[],volume:[]},statement:{roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}}
+}
+  async componentDidMount(){    
     var serie=await getHistoSerie();// test
     var statement=await test({'y':{underlying:'EUR/GBP',values:serie.serie}});
     this.setState({serie:serie,statement:statement})
@@ -21,9 +24,11 @@ class App extends Component {
   render(){
   return (
     <div className="App" style={{backgroundColor:'#f2f9fa',color:'white'}}>          
-        <Menu />
-        <Container className="py-5 px-1" >  
+        <Menu toggleShowPoc={e=>this.setState({showPoc:!this.state.showPoc})}/>
+        <Container className="px-1" style={{marginTop:'56px'}} >  
 
+{this.state.showPoc?<Poc/>:
+<div>
         <Jumbotron className=" py-4" style={{backgroundColor:'#d1d1e0'}}>
           <Row >
           <Col className="d-flex justify-content-center bg-secondary">
@@ -91,6 +96,8 @@ class App extends Component {
             </Card>
             </Col>
           </Row>
+          </div>
+}
         </Container>
     </div>
   );

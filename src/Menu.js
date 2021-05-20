@@ -23,7 +23,7 @@ export class Menu extends Component{
                 </Nav>   */}
                 <Nav className="justify-content-end" activeKey="/home" style={{ width: "100%",marginRight:'1em' }}>
                   <Nav.Item>
-                    <Nav.Link href="/home">About</Nav.Link>
+                    <Nav.Link href="" onClick={this.props.toggleShowPoc}>About</Nav.Link>
                   </Nav.Item>
                   <NavDropdown title="Assests" id="basic-nav-dropdown">
                     <NavDropdown.Item href="#api/getSerie">EUR/GBP</NavDropdown.Item>                    

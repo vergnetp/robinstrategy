@@ -14,7 +14,7 @@ export class Menu extends Component{
               height="28"
               className="d-inline-block align-top ml-3"
             />{' '}
-              Robin Strategy
+              {this.props.kitchen?'Recipe-Sublime':'Robin Strategy'}
             </Navbar.Brand>
               <Navbar.Toggle aria-controls="basic-navbar-nav justify-content-end" />
               <Navbar.Collapse id="basic-navbar-nav" >
@@ -25,11 +25,11 @@ export class Menu extends Component{
                   <Nav.Item>
                     <Nav.Link href="" onClick={this.props.toggleShowPoc}>About</Nav.Link>
                   </Nav.Item>
-                  <NavDropdown title="Assests" id="basic-nav-dropdown">
+                  <NavDropdown title={this.props.kitchen?"Recipes":"Assests"} id="basic-nav-dropdown">
                     <NavDropdown.Item href="#api/getSerie">EUR/GBP</NavDropdown.Item>                    
                     {/* <NavDropdown.Divider />  */}                   
                   </NavDropdown>
-                  <NavDropdown title="Strategies" id="basic-nav-dropdown">
+                  <NavDropdown title={this.props.kitchen?"Ingredients":"Strategies"} id="basic-nav-dropdown">
                     <NavDropdown.Item href="#api/setStrategy">Random</NavDropdown.Item>                    
                     {/* <NavDropdown.Divider />  */}                   
                   </NavDropdown>        

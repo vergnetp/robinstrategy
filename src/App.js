@@ -24,11 +24,11 @@ class App extends Component {
   render(){
   return (
     <div className="App" style={{backgroundColor:'#f2f9fa',color:'white'}}>          
-        <Menu toggleShowPoc={e=>this.setState({showPoc:!this.state.showPoc})}/>
-        <Container className="px-1" style={{marginTop:'56px'}} >  
+        <Menu kitchen={this.state.showPoc?'kitchen':null} toggleShowPoc={e=>this.setState({showPoc:!this.state.showPoc})}/>
+        
 
 {this.state.showPoc?<Poc/>:
-<div>
+  <Container className="px-1" style={{marginTop:'56px'}} >  
         <Jumbotron className=" py-4" style={{backgroundColor:'#d1d1e0'}}>
           <Row >
           <Col className="d-flex justify-content-center bg-secondary">
@@ -96,9 +96,10 @@ class App extends Component {
             </Card>
             </Col>
           </Row>
-          </div>
+        
+            </Container>
 }
-        </Container>
+      
     </div>
   );
 }}

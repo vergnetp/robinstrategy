@@ -25,3 +25,50 @@
 }
 
 
+
+/* line 53, ../../Arafath/CL/CL October/220 Tasty Recipes/HTML/scss/_recepie.scss */
+.recepie_area .single_recepie .recepie_thumb {
+  max-width: 300px;
+  max-height: 300px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: auto;
+}
+
+@media (max-width: 767px) {
+  /* line 53, ../../Arafath/CL/CL October/220 Tasty Recipes/HTML/scss/_recepie.scss */
+  .recepie_area .single_recepie .recepie_thumb {
+    width: 150px;
+    height: 150px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  /* line 53, ../../Arafath/CL/CL October/220 Tasty Recipes/HTML/scss/_recepie.scss */
+  .recepie_area .single_recepie .recepie_thumb {
+    width: 150px;
+    height: 150px;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1200px) {
+  /* line 53, ../../Arafath/CL/CL October/220 Tasty Recipes/HTML/scss/_recepie.scss */
+  .recepie_area .single_recepie .recepie_thumb {
+    width: 150px;
+    height: 150px;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1500px) {
+  /* line 53, ../../Arafath/CL/CL October/220 Tasty Recipes/HTML/scss/_recepie.scss */
+  .recepie_area .single_recepie .recepie_thumb {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+/* line 75, ../../Arafath/CL/CL October/220 Tasty Recipes/HTML/scss/_recepie.scss */
+.recepie_area .single_recepie .recepie_thumb img {
+  width: 100%;
+}
+

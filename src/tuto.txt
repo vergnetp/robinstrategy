@@ -6,5 +6,6 @@ add a branches folder and commit trunk (not node_modules) and branches
 npm install --save bootstrap
 
 npm install -g firebase-tools
+Set-ExecutionPolicy -Scope CurrentUser Unrestricted
 firebase login
 firebase init

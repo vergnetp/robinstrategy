@@ -16,8 +16,7 @@ const exit=(serie,index)=>{
 }
 
 export const test=async(serie)=>{    
-    var alors=indicators.ascending_channel(serie)
-    console.log(alors)
+    
     var rsi=indicators.rsi2(serie)   
     serie['rsi']={underlying:serie['y'].underlying,values:rsi};  
     var strat=new strategy(serie,'test',100000);

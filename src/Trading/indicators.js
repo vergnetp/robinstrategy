@@ -71,27 +71,34 @@ export const ascending_channel=(x) => {
                 if(el.low<bottom_second.low||min<forecast){
                     bottom_second={index:i,...el} 
                 }else{
-                    if(el.low<=forecast&&min>=forecast){
+                    if(el.low<=forecast&&min>=forecast){                       
                         var beta=(bottom_second.low-bottom_first.low)/(bottom_second.date-bottom_first.date)
                         var intercept=bottom_first.low
-                        var ob={tops:[],bottom_first:bottom_first,bottom_second:bottom_second,bottom_third:{index:i,...el},forecast:forecast,beta:beta,intercept:intercept}
+                        var ob={tops:[],bottom_first:{...bottom_first},bottom_second:{...bottom_second},bottom_third:{index:i,...el},forecast:forecast,beta:beta,intercept:intercept}
+                        
                         //we found a bottom trendline. Now let's work on the top trendline
-                        var maxmax=0;var maxmax_date=null;
+                        var maxmax=0;var maxmax_date=null;var max_distance=0;
                         for(var j=bottom_first.index;j<i;j++){
+                            var forecast=beta*x[j].date+intercept
                             var max=Math.max(x[j].open,x[j].close)
-                            if(max>maxmax){
+                            var distance=max-forecast;                           
+                            if(distance>max_distance){
+                                max_distance=distance;
+                                maxmax_date=x[j].date;
                                 maxmax=max;
-                                maxmax_date=x[j].date
                             }
                         }
+                        if(maxmax_date){
                         for(var j=bottom_first.index;j<i;j++){
-                            max=Math.max(x[j].open,x[j].close)
-                            forecast=beta*(x[j].date-maxmax_date)+maxmax
-                            if(forecast<=x[j].high&&forecast>=max){
-                                ob.tops.push({index:j,...x[j]})
+                                max=Math.max(x[j].open,x[j].close)
+                                forecast=beta*(x[j].date-maxmax_date)+maxmax
+                                if(forecast<=x[j].high&&forecast>=max){
+                                    ob.tops.push({index:j,...x[j]})
+                                }
                             }
                         }
-                        result[i]={success:ob.tops.length>1,...ob}
+                        result[i]={success:ob.tops.length>1,...ob,max:{date:maxmax_date,high:maxmax}}
+                        bottom_first=null;
                     }
                 }
             }

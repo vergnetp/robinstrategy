@@ -9,7 +9,7 @@ function cleanDate(s){
     return res;
 }
 
-export const getHistoSerie=async (fileName='FX_EURGBP, 5.csv')=>{   
+export const getHistoSerie=async (underlying='EUR/GBP',fileName='FX_EURGBP, 5.csv')=>{   
     var file=await fetch(fileName)  
     var text=await file.text()     
     var lines=text.split('\n'); 
@@ -33,6 +33,6 @@ export const getHistoSerie=async (fileName='FX_EURGBP, 5.csv')=>{
             }
         }
     });   
-    return {serie:serie,ohlc:ohlc,volume:volume}  
+    return {'y':{underlying:underlying,values:serie,ohlc:ohlc,volume:volume}}
 }
 

@@ -1,4 +1,5 @@
 import React,{Component} from 'react';
+import * as indicators from './indicators';
 import Highcharts from 'highcharts/highstock';
 import HighchartsReact from 'highcharts-react-official';
 //import StockTools from 'highcharts/modules/stock-tools';
@@ -52,32 +53,62 @@ const textColor='black'//'#339cff';
 export class MyChart extends Component{
     constructor(props){
         super(props) 
-        this.internalChart=null;//React.createRef();   
+        this.state={channels:[],series_ids:[]}
+        this.internalChart=null;//React.createRef();  
+        //this.onSelectChange=this.onSelectChange.bind(this) 
     }    
     
-    componentDidMount() {
-        let chartObj = this.internalChart
-        if(!chartObj)return;
+    componentDidMount() {        
+        let chartObj = this.internalChart        
+        if(!chartObj)return;        
         chartObj.showLoading();
-        setTimeout(() => chartObj.hideLoading(), 200);
-      }
+        setTimeout(() => chartObj.hideLoading(), 200); 
+      } 
     
-    onSelectChange=(e,id)=>{
-      
-       if(!this.internalChart)return;       
-        var series = this.internalChart.get(id);  
-       
-        if (series) {     
-             
-            series.remove(false);
-            
+    onSelectChange=(e,id)=>{       
+        if(!this.internalChart)return;      
+
+        // remove previous oscillators/overlays
+        var series_ids=this.series_ids||[]     
+        series_ids.forEach(channelId=>{var series = this.internalChart.get(channelId);if(series)series.remove(false);})    
+        this.series_ids=[]       
+        var series = this.internalChart.get(id);      
+        if (series) series.remove(false); 
+
+        if(e.target.value==='channels'){
+            var channels=indicators.ascending_channel(this.props.serie)                    
+            for(var i=0;i<channels.length;i++){
+                var c=channels[i]
+                if(c&& c.success){ 
+                    var intercept=c.max.high-c.beta*c.max.date
+                    this.series_ids.push(e.target.value+i+'_bottom')
+                    this.internalChart.addSeries({                   
+                        yAxis:0,                            
+                        id:e.target.value+i+'_bottom', 
+                        name:e.target.value,                           
+                        color:'black',
+                        data:[[c.bottom_first.date,c.bottom_first.low],[c.bottom_third.date,c.forecast]]
+                    },false);
+                    this.series_ids.push(e.target.value+i+'_top')
+                    this.internalChart.addSeries({                   
+                        yAxis:0,                            
+                        id:e.target.value+i+'_top', 
+                        name:e.target.value,                           
+                        color:'black',
+                        data:[[c.bottom_first.date,c.bottom_first.date*c.beta+intercept],[c.bottom_third.date,c.bottom_third.date*c.beta+intercept]]
+                    },false);                      
+                }                   
+            }             
+            this.internalChart.redraw();               
+        }
+        else{
             this.internalChart.addSeries({
                 type: e.target.value,
                 linkedTo: 'aapl',
                 yAxis:id==='oscillators'?2:0,
                 id: id
             });
-        }
+        }            
     } 
 
   
@@ -257,7 +288,7 @@ export class MyChart extends Component{
             type: 'candlestick',
             name: 'EUR/GBP',
             id:'aapl',
-            data: this.props.serie.ohlc,
+            data: this.props.serie['y']?this.props.serie['y'].ohlc:[],
             dataGrouping: {
                 units: groupingUnits
             }    ,
@@ -272,7 +303,7 @@ export class MyChart extends Component{
         }, {
             type: 'column',
             name: 'Volume',
-            data: this.props.serie.volume,
+            data: this.props.serie['y']?this.props.serie['y'].volume:[],
             yAxis: 1,            
             dataGrouping: {
                 units: groupingUnits
@@ -327,6 +358,7 @@ export class MyChart extends Component{
              <Col xs={4}>
       <Form.Control size="sm" as="select" id="overlays" onChange={e=>this.onSelectChange(e,'overlays')}>
         <option selected="selected" value="scatter">None</option>
+        <option value="channels">Ascending Channels</option>
         <option value="abands">Acceleration Bands</option>
         <option  value="bb">Bollinger Bands</option>
         <option value="dema">DEMA (Double Exponential Moving Average)</option>
@@ -385,7 +417,7 @@ export class MyChart extends Component{
             highcharts={Highcharts}
             constructorType={'stockChart'}
             options={options}           
-            callback={chart=>this.internalChart=chart}
+            callback={chart=>{this.internalChart=chart}}
             />
         </div>)
 }}

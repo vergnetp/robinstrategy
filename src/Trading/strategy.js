@@ -234,7 +234,7 @@ export class strategy{
         var volatility=standardDeviation(rois)        
         var sharpe_ratio=roi/volatility;
         var nbDays=Math.ceil((this.end_date-this.start_date)/(1000*60*60*24))
-        return {start_date:this.start_date,end_date:this.end_date,nbDays:nbDays,nbTrades:nbLosses+nbWins,initial_capital:this.initial_capital,currency:this.currency,irr:irr,profit:profit,roi:roi,gains:gains,losses:losses,nbWins:nbWins,nbLosses:nbLosses,maxLoss:maxLoss,maxGain:maxGain,volatility:volatility,sharpe_ratio:sharpe_ratio,statements:statements,trades:this.trades};
+        return {BH:this.computeBuyAndHoldStatements(),start_date:this.start_date,end_date:this.end_date,nbDays:nbDays,nbTrades:nbLosses+nbWins,initial_capital:this.initial_capital,currency:this.currency,irr:irr,profit:profit,roi:roi,gains:gains,losses:losses,nbWins:nbWins,nbLosses:nbLosses,maxLoss:maxLoss,maxGain:maxGain,volatility:volatility,sharpe_ratio:sharpe_ratio,statements:statements,trades:this.trades};
     }
 
     entry(id,when=(serie,index)=>false,long=true, qty=1, limit=null, stop=null, oca_name='', oca_type='', comment='', alert_message=''){

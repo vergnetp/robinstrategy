@@ -1,13 +1,57 @@
-function cleanDate(s){    
+function cleanDate(s,month_offset=0,time_zone=null){ 
+   // todo timezone plus maybe new Date from string (more efficient)
     var year=parseFloat(s.slice(0,4))
     var month=parseFloat(s.slice(4,6))-1
     var day=parseFloat(s.slice(6,8))
     var hour=parseFloat(s.slice(9,11))
     var minutes=parseFloat(s.slice(11,13))
     var seconds=parseFloat(s.slice(13,15))
-    var res=new Date(year,month,day,hour,minutes,seconds).getTime();
+    var res=new Date(s).getTime();
     return res;
 }
+
+let _cache=window.localStorage;
+
+export  async function getQuotes(symbol,interval='Daily',asset='stock',force_reload=false,start_date=null,end_date=null){    
+    var ret=_cache.getItem(symbol+'_'+interval)
+    if(!force_reload&&ret)return JSON.parse(ret)
+    var fct=asset==='FX'?'FX':'TIME_SERIES'
+    var type=interval==='Daily'?'_DAILY':"_INTRADAY&interval="+interval
+    if(asset==='FX'){
+        var tokens=symbol.split('/')
+        type=type+"&from_symbol="+tokens[0]+"&to_symbol="+tokens[1]
+    }else{
+        type=type+"&symbol="+symbol
+    }
+    var text=fct+type+((asset!=='FX'&&interval==='Daily')?'_ADJUSTED':'')
+    var uri="https://www.alphavantage.co/query?function="+text+"&outputsize=full&apikey=AEKU4ASEJT4DN5CA";
+    console.log(uri)
+    var response=await fetch(uri)
+    var json=await response.json();
+    console.log('data',json)
+    var time_zone=json["Meta Data"]["6. Time Zone"] 
+    var label=(asset==='FX'?'Time Series FX':"Time Series")+" ("+interval+")"
+    var data=json[label]
+    
+    var ohlc=[];var volume=[];var serie=[];   
+    Object.keys(data).forEach(d=>{
+        var newDate=cleanDate(d,0,time_zone)
+        var tokens=data[d];
+        if((start_date===null||(newDate>=start_date))&&(end_date===null||(newDate<=end_date))){
+            var open=parseFloat(tokens['1. open']);var high=parseFloat(tokens['2. high']);var low=parseFloat(tokens['3. low']);var close=parseFloat(tokens['4. close']);
+            var vol=parseFloat(tokens['5. volume']) 
+            serie.push({date:newDate,open:open,high:high,low:low,close:close,volume:vol})
+            ohlc.push([newDate,open,high,low,close])                
+            volume.push([newDate, vol])
+        }
+    })
+    serie.sort((a,b)=>a.date-b.date)
+    ohlc.sort((a,b)=>a[0]-b[0])
+    volume.sort((a,b)=>a[0]-b[0])
+    var serie={'y':{underlying:symbol,values:serie,ohlc:ohlc,volume:volume}};
+    _cache.setItem(symbol+'_'+interval,JSON.stringify(serie))
+    return serie
+  };
 
 export const getHistoSerie=async (underlying='EUR/GBP',fileName='FX_EURGBP, 5.csv')=>{   
     var file=await fetch(fileName)  

@@ -196,7 +196,7 @@ export class MyChart extends Component{
                 selected: 4 // all
             },
             title: {
-                text: 'EUR/GBP',
+                text: this.props.serie['y'].underlying,
                 style:{color:textColor,fontSize:'14px',fontWeight:'bold'},
                 align: 'left',
                 margin: 4

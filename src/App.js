@@ -1,6 +1,6 @@
 import {Component} from 'react'
 import './App.css';
-import {getHistoSerie} from './Trading/series';
+import {getHistoSerie,getQuotes} from './Trading/series';
 import {MyChart} from './Trading/MyChart';
 import {test} from './Trading/test';
 import {TradesBoard} from './Trading/TradesBoard';
@@ -11,16 +11,18 @@ import {Pie} from './Trading/Pie';
 import {strategy} from './Trading/strategy';
 import {Poc} from './Poc/Kitchen';
 
+
 class App extends Component {
   constructor(props){
     super(props)
-  this.state={showPoc:false,serie:{serie:[],ohlc:[],volume:[]},statement:{roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}}
+  this.state={showPoc:false,serie:{serie:[],ohlc:[],volume:[]},statement:{BH:{profit:0,roi:0},roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}}
 }
   async componentDidMount(){    
-    var serie=await getHistoSerie();// test     
+    var serie=await getQuotes('ABNB','1min','stock');//getHistoSerie();// test     
     var statement=await test(serie);
-    this.setState({serie:serie,statement:statement})
+    this.setState({serie:serie,statement:statement}) 
   }
+
   render(){
   return (
     <div className="App" style={{backgroundColor:'#f2f9fa',color:'white'}}>          
@@ -52,6 +54,14 @@ class App extends Component {
               <div>Roi p.a.</div>
               <div>{(this.state.statement.roi*36500/this.state.statement.nbDays).toFixed(2)} %</div>
               <div>Annualized</div>
+              </div>
+            </Col>
+            <Col className="d-flex justify-content-center bg-secondary">
+              <div className="p-2">
+              <div>Buy and Hold</div>
+              <div>{this.state.statement.BH.profit.toFixed()} {this.state.statement.currency}</div>
+              <div>{(this.state.statement.BH.roi*100).toFixed(2)} %</div>
+              
               </div>
             </Col>
           </Row> 

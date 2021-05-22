@@ -33,6 +33,7 @@ class App extends Component {
     var serie=await getQuotes(this.state.symbol,this.state.frequency,'stock');//getHistoSerie();    
     var strategy=strategies[strategy](serie);    
     var statement=strategy.computeStatements();
+    console.log('new strategy',strategy)
     this.setState({strategy:strategy,serie:serie,statement:statement}) 
   }
   render(){
@@ -114,7 +115,7 @@ class App extends Component {
             <Col>      
             <Card className="mt-4 p-3">
               <div className="">     
-                <TradesBoard statement={this.state.statement} key={this.state.statement.statements.length>0?1:0}/>       
+                <TradesBoard statement={this.state.statement} key={this.state.symbol+this.state.frequency+this.state.strategy.title} />       
               </div>
             </Card>
             </Col>

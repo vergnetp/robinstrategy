@@ -59,24 +59,15 @@ const rowStyle = (row, rowIndex) => {
 
 export class TradesBoard extends Component {
     
-    state={data:[]}
-    
-    componentDidMount(){
-    if(this.props.statement)
-    {
-    var data=[]
-    this.props.statement.statements.forEach(s=>{
-        s.trades.forEach(t=>{
-            data.push({trade_id:t.trade_id,type:t.event.type,signal:t.event.reason,date:t.date,qty:t.qty,price:t.price,profit:s.profit,roi:s.roi});
-        })
-      })
-      this.setState({data:data})
-        }       
-   }
-  
     render(){
-   
-     
+      var data=[]
+      if(this.props.statement) {    
+        this.props.statement.statements.forEach(s=>{
+            s.trades.forEach(t=>{
+                data.push({trade_id:t.trade_id,type:t.event.type,signal:t.event.reason,date:t.date,qty:t.qty,price:t.price,profit:s.profit,roi:s.roi});
+            })
+          })      
+        }       
         return (
             <div style={{color:'black'}}>
                 <BootstrapTable
@@ -84,7 +75,7 @@ export class TradesBoard extends Component {
                 classes="table table-striped table-sm  "
                 headerClasses="table-sm small bg-secondary text-white border-secondary"
                 keyField="id"
-                data={ this.state.data }
+                data={ data }
                 columns={ columns }
                 defaultSorted={ defaultSorted } 
                 rowStyle={ rowStyle }                
@@ -92,6 +83,5 @@ export class TradesBoard extends Component {
             </div>
         );
     }
-
 
 }

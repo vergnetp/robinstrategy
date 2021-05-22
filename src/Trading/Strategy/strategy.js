@@ -65,7 +65,7 @@ export class strategy{
         return ((this.start_date&&uDate>=this.start_date)||!this.start_date) && ((this.end_date&&uDate<=this.end_date)||!this.end_date)
     }
 
-    entry_exit(entry_exit_id,defineEntryConditions=(serie,index)=>{return{result:true,reason:''}},defineExitConditions=[(serie,index)=>{return{result:true,reason:''}}],defineEntryTrades=strategy.defaultEntryTrades,defineExitTrades=strategy.unwindTrades){
+    entry_exit(entry_exit_id,defineEntryConditions=(serie,index)=>{return{result:true,reason:''}},defineExitConditions=[(serie,index)=>{return{result:true,reason:''}}],defineEntryTrades=strategy.defaultEntryTrades,defineExitTrades=(s,c,i,o)=>strategy.unwindTrades(s,c,i,o,false)){
         // for now only one is allowed (will need a dico of entry_exit and process them all chronologically)
         this.openTrades=[];
         var trade_id=0;// more of a bulk_id
@@ -112,7 +112,7 @@ export class strategy{
         })       
     }
     
-    static unwindTrades(serie,index,outstanding_capital,entry_trades){
+    static unwindTrades(serie,index,outstanding_capital,entry_trades,close=true){
         var exit_trades=[]
         entry_trades.forEach(trade=>{
             var k=Object.keys(serie).find(key=>serie[key].underlying===trade.underlying)
@@ -123,9 +123,9 @@ export class strategy{
                 date:serie[k].values[index].date,
                 trade_date:trade.date,
                 trade_price:trade.price,
-                price:serie[k].values[index].close,
+                price:(close?serie[k].values[index].close:serie[k].values[index].open),
                 qty:-trade.qty,
-                cashflow:-trade.qty*serie[k].values[index].close               
+                cashflow:-trade.qty*(close?serie[k].values[index].close:serie[k].values[index].open )            
             })
         })       
        return exit_trades;

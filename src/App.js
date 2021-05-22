@@ -2,31 +2,43 @@ import {Component} from 'react'
 import './App.css';
 import {getHistoSerie,getQuotes} from './Trading/series';
 import {MyChart} from './Trading/MyChart';
-import {test} from './Trading/test';
+import {strategies} from './Trading/Strategy/index';
 import {TradesBoard} from './Trading/TradesBoard';
 import {Menu} from './Menu';
-import {Container,Row,Card,CardColumns,CardDeck,Col,Jumbotron,Button} from 'react-bootstrap';
+import {Container,Row,Card,CardColumns,CardDeck,Col,Jumbotron,Button, Form} from 'react-bootstrap';
 import {Summary} from './Trading/Summary';
 import {Pie} from './Trading/Pie';
-import {strategy} from './Trading/strategy';
 import {Poc} from './Poc/Kitchen';
-
+import {Stocks} from './Trading/Stocks';
+import * as utils from './Utils'
 
 class App extends Component {
   constructor(props){
     super(props)
-  this.state={showPoc:false,serie:{serie:[],ohlc:[],volume:[]},statement:{BH:{profit:0,roi:0},roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}}
+  this.state={strategy:{},symbol:'ABNB',frequency:'5min',showPoc:false,serie:{serie:[],ohlc:[],volume:[]},statement:{BH:{profit:0,roi:0},roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}}
 }
   async componentDidMount(){    
-    var serie=await getQuotes('ABNB','1min','stock');//getHistoSerie();// test     
-    var statement=await test(serie);
-    this.setState({serie:serie,statement:statement}) 
+    await this.updateSeries()
   }
 
+  changeFrequency(frequency){
+    if(!frequency)return
+    this.setState({frequency:frequency},this.updateSeries)    
+  }
+  changeSymbol(symbol){   
+    if (!symbol)return
+    this.setState({symbol:symbol},this.updateSeries)    
+  }
+  async updateSeries(strategy='3 ups'){
+    var serie=await getQuotes(this.state.symbol,this.state.frequency,'stock');//getHistoSerie();    
+    var strategy=strategies[strategy](serie);    
+    var statement=strategy.computeStatements();
+    this.setState({strategy:strategy,serie:serie,statement:statement}) 
+  }
   render(){
   return (
     <div className="App" style={{backgroundColor:'#f2f9fa',color:'white'}}>          
-        <Menu kitchen={this.state.showPoc?'kitchen':null} toggleShowPoc={e=>this.setState({showPoc:!this.state.showPoc})}/>
+        <Menu changeStrategy={this.updateSeries.bind(this)} kitchen={this.state.showPoc?'kitchen':null} toggleShowPoc={e=>this.setState({showPoc:!this.state.showPoc})}/>
         
 
 {this.state.showPoc?<Poc/>:
@@ -35,38 +47,39 @@ class App extends Component {
           <Row >
           <Col className="d-flex justify-content-center bg-secondary">
             <div className="p-2">
-              <div>From: {strategy.formatDate(this.state.statement.start_date)}</div>
-              <div>To: {strategy.formatDate(this.state.statement.end_date)}</div>
-              <div>Duration: {this.state.statement.nbDays} days</div>
+            <div><small>Strategy: <span style={{color:'#ccf6e4',borderBottom:'1px solid #ccf6e4',cursor:'pointer'}} title={this.state.strategy.description} >{this.state.strategy.title}</span></small></div>
+              <div><small>From: {utils.formatUnix(this.state.statement.start_date)}</small></div>
+              <div><small>To: {utils.formatUnix(this.state.statement.end_date)}</small></div>
+              <div><small>Duration: {this.state.statement.nbDays} days</small></div>
               </div>
             </Col>
             <Col className="d-flex justify-content-center bg-secondary">
               <div className="p-2">
-              <div>ROI</div>
-              <div>{this.state.statement.profit.toFixed()} {this.state.statement.currency}</div>
-              <div>{(this.state.statement.roi*100).toFixed(2)} %</div>
+              <div><small>ROI</small></div>
+              <div><small>{utils.formatAmount(this.state.statement.profit)} {this.state.statement.currency}</small></div>
+              <div><small>{(this.state.statement.roi*100).toFixed(2)} %</small></div>
               
               </div>
             </Col>
             
             <Col className="d-flex justify-content-center bg-secondary">
             <div className="p-2">
-              <div>Roi p.a.</div>
-              <div>{(this.state.statement.roi*36500/this.state.statement.nbDays).toFixed(2)} %</div>
-              <div>Annualized</div>
+              <div><small>Roi p.a.</small></div>
+              <div><small>{(this.state.statement.roi*36500/this.state.statement.nbDays).toFixed(2)} %</small></div>
+              <div><small>Annualized</small></div>
               </div>
             </Col>
             <Col className="d-flex justify-content-center bg-secondary">
               <div className="p-2">
-              <div>Buy and Hold</div>
-              <div>{this.state.statement.BH.profit.toFixed()} {this.state.statement.currency}</div>
+              <div><small>Buy and Hold</small></div>
+              <div><small>{utils.formatAmount(this.state.statement.BH.profit)} {this.state.statement.currency}</small></div>
               <div>{(this.state.statement.BH.roi*100).toFixed(2)} %</div>
               
               </div>
             </Col>
           </Row> 
         </Jumbotron>
-
+<Stocks changeSymbol={this.changeSymbol.bind(this)} changeFrequency={this.changeFrequency.bind(this)}/>
           <Card className="mt-4 p-3">
             <div  className="ochart mb-3">            
               <MyChart serie={this.state.serie} trades={this.state.statement.trades} />                
@@ -75,16 +88,16 @@ class App extends Component {
 
           <Row className="mt-3 ">         
                 <Col> 
-                    <Summary title={'Gains'} data={this.state.statement.gains.toFixed(2)+' '+(this.state.statement.currency||'')} up={true} badge={(this.state.statement.gains/this.state.statement.initial_capital*100).toFixed(2)+'%'}/>
+                    <Summary title={'Gains'} data={utils.formatAmount(this.state.statement.gains)+' '+(this.state.statement.currency||'')} up={true} badge={(this.state.statement.gains/this.state.statement.initial_capital*100).toFixed(2)+'%'}/>
                 </Col>  
                 <Col>
-                  <Summary title={'Losses'} data={this.state.statement.losses.toFixed(2)+' '+(this.state.statement.currency||'')} badge={(this.state.statement.losses/this.state.statement.initial_capital*100).toFixed(2)+'%'}/>
+                  <Summary title={'Losses'} data={utils.formatAmount(this.state.statement.losses)+' '+(this.state.statement.currency||'')} badge={(this.state.statement.losses/this.state.statement.initial_capital*100).toFixed(2)+'%'}/>
                 </Col> 
                 <Col>
-                  <Summary title={'Max Gain'} data={this.state.statement.maxGain.toFixed(2)+' '+(this.state.statement.currency||'')}/>
+                  <Summary title={'Max Gain'} data={utils.formatAmount(this.state.statement.maxGain)+' '+(this.state.statement.currency||'')}/>
                 </Col>  
                 <Col>
-                  <Summary title={'Max Loss'} data={this.state.statement.maxLoss.toFixed(2)+' '+(this.state.statement.currency||'')}/>
+                  <Summary title={'Max Loss'} data={utils.formatAmount(this.state.statement.maxLoss)+' '+(this.state.statement.currency||'')}/>
                 </Col>  
                 <Col>
                   <Summary title={'# Wins'} data={this.state.statement.nbWins.toFixed()} up={true} badge={(this.state.statement.nbWins/(this.state.statement.nbTrades)*100).toFixed()+'%'}/>

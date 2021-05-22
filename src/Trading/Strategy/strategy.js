@@ -1,4 +1,5 @@
 import {xirr} from 'node-irr';
+import {formatUnix} from '../../Utils'
 
 function standardDeviation(values){
     var avg = average(values);
@@ -35,7 +36,7 @@ const getPrice=(serie,startingIndex,stop=null,limit=null,long=true)=>{
 }
 
 export class strategy{
-    constructor(serie,title,initial_capital=1000,start_date=null,end_date=null, currency='EUR',slippage=0, commission_type='%', commission_value=0.01){
+    constructor(serie,title,initial_capital=1000,description='',start_date=null,end_date=null, currency='EUR',slippage=0, commission_type='%', commission_value=0.01){
         this.title=title
         this.initial_capital=initial_capital
         this.start_date=strategy.unixDate(start_date)
@@ -46,6 +47,7 @@ export class strategy{
         this.commision_value=commission_value;
         this.serie=serie;
         this.candidates=[];    
+        this.description=description;
         this.capital=[{date:this.serie['y'].values[0].date,outstanding_capital:initial_capital}];  
         this.openTrades=[]; 
         this.trades=[];  
@@ -133,16 +135,20 @@ export class strategy{
         return {date:date,underlying:underlying,qty:qty,price:price,cashflow:price*qty}
     }
    
-    static defaultEntryTrades(serie,index,outstanding_capital,long=true,qty=1,percent_capital=null){
+    static defaultEntryTrades(serie,index,outstanding_capital,long=true,qty=1,percent_capital=null){        
         index=index+1;
         // TODO use stop/limit
         if (index>serie['y'].values.length-1)return null;
         var date=serie['y'].values[index].date;
         var price=serie['y'].values[index].open;
         var underlying=serie['y'].underlying;
-        if(!qty||percent_capital) qty=percent_capital*outstanding_capital;
+        if(!qty||percent_capital) qty=percent_capital*outstanding_capital/price;
         qty=Math.abs(qty);        
-        if (long)qty=-qty;        
+        if (long){
+            qty=-qty;    
+            if(outstanding_capital+qty*price<0){qty=-Math.floor(outstanding_capital/price)}
+        }    
+        if(qty===0)return null
         return [strategy.makeTrade(date,underlying,qty,price)]
     }
 
@@ -167,16 +173,7 @@ export class strategy{
             this.openTrades=[];               
             this.trades=this.trades.concat(exitTrades) 
         })
-    }
-
-    static formatDate(d){
-        if(!d)return d
-        var date=new Date(d)
-        var dateString = new Date(date.getTime() - (date.getTimezoneOffset() * 60000 ))
-                    .toISOString()
-                    .split("T")[0];
-        return dateString;
-    }
+    } 
 
     computeBuyAndHoldStatements(){
         var first=this.serie['y'].values[0]
@@ -184,8 +181,8 @@ export class strategy{
         var roi=last.close/first.close-1;
         var profit=roi*this.initial_capital;
         var cashflows=[];
-        cashflows.push({date:strategy.formatDate(first.date),amount:-this.initial_capital});
-        cashflows.push({date:strategy.formatDate(last.date),amount:this.initial_capital/first.close*last.close});
+        cashflows.push({date:formatUnix(first.date),amount:-this.initial_capital});
+        cashflows.push({date:formatUnix(last.date),amount:this.initial_capital/first.close*last.close});
         var trade1={id:'Buy and hold',date:first.date,underlying:this.serie['y'].underlying,qty:-this.initial_capital/first.close,price:first.close,cashflow:-this.initial_capital}
         var trade2={id:'Buy and hold',date:last.date,underlying:this.serie['y'].underlying,qty:this.initial_capital/first.close,price:last.close,cashflow:this.initial_capital/first.close*last.close}
         var irr=xirr(cashflows);
@@ -201,7 +198,7 @@ export class strategy{
         matching_trades.forEach(t=>{
             if(t.date===first.date)cf1+=t.cashflow
             if(t.date===last.date)cf2+=t.cashflow
-            cashflows.push({date:strategy.formatDate(t.date),amount:t.cashflow});
+            cashflows.push({date:formatUnix(t.date),amount:t.cashflow});
         });
         var profit=cf2+cf1;
         var roi=-cf2/cf1-1;
@@ -225,7 +222,7 @@ export class strategy{
             if(s.profit>=0){gains+=s.profit;nbWins++;maxGain=(s.profit>maxGain?s.profit:maxGain);}else{losses+=s.profit;nbLosses++;maxLoss=(s.profit<maxLoss?s.profit:maxLoss);}
             profit+=s.profit;
             s.trades.forEach(t=>
-            cashflows.push({date:strategy.formatDate(t.date),amount:t.cashflow})
+            cashflows.push({date:formatUnix(t.date),amount:t.cashflow})
             )
         })
         var irr=null;//xirr(cashflows);

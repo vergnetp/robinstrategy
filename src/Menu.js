@@ -25,12 +25,13 @@ export class Menu extends Component{
                   <Nav.Item>
                     <Nav.Link href="" onClick={this.props.toggleShowPoc}>About</Nav.Link>
                   </Nav.Item>
-                  <NavDropdown title={this.props.kitchen?"Recipes":"Assests"} id="basic-nav-dropdown">
-                    <NavDropdown.Item href="#api/getSerie">EUR/GBP</NavDropdown.Item>                    
+                  <NavDropdown title={this.props.kitchen?"Recipes":"Assets"} id="basic-nav-dropdown">
+                    <NavDropdown.Item >Stocks</NavDropdown.Item>                    
                     {/* <NavDropdown.Divider />  */}                   
                   </NavDropdown>
                   <NavDropdown title={this.props.kitchen?"Ingredients":"Strategies"} id="basic-nav-dropdown">
-                    <NavDropdown.Item href="#api/setStrategy">Random</NavDropdown.Item>                    
+                    <NavDropdown.Item onSelect={e=>this.props.changeStrategy('3 ups')}>3 ups</NavDropdown.Item>  
+                    <NavDropdown.Item  onSelect={e=>this.props.changeStrategy('3 downs')}>3 downs</NavDropdown.Item>                  
                     {/* <NavDropdown.Divider />  */}                   
                   </NavDropdown>        
                                       

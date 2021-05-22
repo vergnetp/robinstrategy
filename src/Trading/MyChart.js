@@ -196,7 +196,7 @@ export class MyChart extends Component{
                 selected: 4 // all
             },
             title: {
-                text: this.props.serie['y'].underlying,
+                text: this.props.serie['y']?this.props.serie['y'].underlying:'',
                 style:{color:textColor,fontSize:'14px',fontWeight:'bold'},
                 align: 'left',
                 margin: 4
@@ -356,11 +356,11 @@ export class MyChart extends Component{
         <Row className="my-3">
             
              <Col xs={4}>
-      <Form.Control size="sm" as="select" id="overlays" onChange={e=>this.onSelectChange(e,'overlays')}>
-        <option selected="selected" value="scatter">None</option>
+      <Form.Control defaultValue='scatter' size="sm" as="select" id="overlays" onChange={e=>this.onSelectChange(e,'overlays')}>
+        <option value="scatter">None</option>
         <option value="channels">Ascending Channels</option>
         <option value="abands">Acceleration Bands</option>
-        <option  value="bb">Bollinger Bands</option>
+        <option value="bb">Bollinger Bands</option>
         <option value="dema">DEMA (Double Exponential Moving Average)</option>
         <option value="ema">EMA (Exponential Moving Average)</option>
         <option value="ikh">Ichimoku Kinko Hyo</option>
@@ -380,11 +380,11 @@ export class MyChart extends Component{
         </Form.Control>     
         </Col>
         <Col xs={4}>
-      <Form.Control size="sm" as="select" id="oscillators" onChange={e=>this.onSelectChange(e,'oscillators')}>
+      <Form.Control defaultValue='aroonoscillator' size="sm" as="select" id="oscillators" onChange={e=>this.onSelectChange(e,'oscillators')}>
         <option  value="apo">Absolute price indicator</option>
         {/*<option value="ad">A/D (Accumulation/Distribution)</option>*/}
         <option value="aroon">Aroon</option>
-        <option selected="selected" value="aroonoscillator">Aroon oscillator</option>
+        <option value="aroonoscillator">Aroon oscillator</option>
         <option value="atr">ATR (Average True Range)</option>
         <option value="ao">Awesome oscillator</option>
         <option value="cci">CCI (Commodity Channel Index)</option>

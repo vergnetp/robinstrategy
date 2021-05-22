@@ -31,7 +31,8 @@ const columns = [{
   {
     dataField: 'qty',
     text: 'Quantity',
-    sort: true
+    sort: true,
+    formatter:(p)=>p.toFixed(2),
   },
   {
     dataField: 'profit',

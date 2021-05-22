@@ -50,7 +50,7 @@ class App extends Component {
             <div><small>Strategy: <span style={{color:'#ccf6e4',borderBottom:'1px solid #ccf6e4',cursor:'pointer'}} title={this.state.strategy.description} >{this.state.strategy.title}</span></small></div>
               <div><small>From: {utils.formatUnix(this.state.statement.start_date)}</small></div>
               <div><small>To: {utils.formatUnix(this.state.statement.end_date)}</small></div>
-              <div><small>Duration: {this.state.statement.nbDays} days</small></div>
+              <div><small>Duration: {utils.formatDays(this.state.statement.nbDays)}</small></div>
               </div>
             </Col>
             <Col className="d-flex justify-content-center bg-secondary">

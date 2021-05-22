@@ -1,2 +1,2 @@
 export {formatUnix} from './date'
-export {formatAmount} from './figures'
+export {formatAmount,formatDays} from './figures'

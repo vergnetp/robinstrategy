@@ -1,6 +1,6 @@
 import {Component} from 'react'
 import './App.css';
-import {getHistoSerie,getQuotes} from './Trading/series';
+import {getQuotes} from './Market';
 import {MyChart} from './Trading/MyChart';
 import {strategies} from './Trading/Strategy/index';
 import {TradesBoard} from './Trading/TradesBoard';
@@ -12,10 +12,13 @@ import {Poc} from './Poc/Kitchen';
 import {Stocks} from './Trading/Stocks';
 import * as utils from './Utils'
 
+const defaultState=()=>{return{
+  serie:{serie:[],ohlc:[],volume:[]},statement:{BH:{profit:0,roi:0},roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}
+}}
 class App extends Component {
   constructor(props){
     super(props)
-  this.state={strategy:{},symbol:'ABNB',frequency:'5min',showPoc:false,serie:{serie:[],ohlc:[],volume:[]},statement:{BH:{profit:0,roi:0},roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}}
+  this.state={strategy_name:'3 ups',strategy:{},symbol:'ABNB',frequency:'Daily',showPoc:false,...defaultState()}
 }
   async componentDidMount(){    
     await this.updateSeries()
@@ -29,9 +32,15 @@ class App extends Component {
     if (!symbol)return
     this.setState({symbol:symbol},this.updateSeries)    
   }
-  async updateSeries(strategy='3 ups'){
-    var serie=await getQuotes(this.state.symbol,this.state.frequency,'stock');//getHistoSerie();    
-    var strategy=strategies[strategy](serie);    
+  changeStrategy(strategy_name){
+    if (!strategy_name)return
+    this.setState({strategy_name:strategy_name},this.updateSeries)    
+  }
+  
+  async updateSeries(){    
+    var serie=await getQuotes(this.state.symbol,this.state.frequency,'stock');//getHistoSerie(); 
+    if(!serie){var df={strategy:this.state.strategy,symbol:this.state.symbol,frequency:this.state.frequency,showPoc:this.state.showPoc,...defaultState()};this.setState(df);return}   
+    var strategy=strategies[this.state.strategy_name](serie);    
     var statement=strategy.computeStatements();
     console.log('new strategy',strategy)
     this.setState({strategy:strategy,serie:serie,statement:statement}) 
@@ -39,7 +48,7 @@ class App extends Component {
   render(){
   return (
     <div className="App" style={{backgroundColor:'#f2f9fa',color:'white'}}>          
-        <Menu changeStrategy={this.updateSeries.bind(this)} kitchen={this.state.showPoc?'kitchen':null} toggleShowPoc={e=>this.setState({showPoc:!this.state.showPoc})}/>
+        <Menu changeStrategy={s=>this.changeStrategy(s)} kitchen={this.state.showPoc?'kitchen':null} toggleShowPoc={e=>this.setState({showPoc:!this.state.showPoc})}/>
         
 
 {this.state.showPoc?<Poc/>:

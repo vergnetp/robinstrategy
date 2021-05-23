@@ -1,5 +1,5 @@
 import {strategy} from './strategy'
-import * as indicators from '../indicators';
+import * as indicators from '../Indicators';
 
 const enter=(serie,index)=>{
     if(index<2)return ({result:false,reason:'not enough data'})

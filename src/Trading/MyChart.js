@@ -1,5 +1,5 @@
 import React,{Component} from 'react';
-import * as indicators from './indicators';
+import * as indicators from './Indicators';
 import Highcharts from 'highcharts/highstock';
 import HighchartsReact from 'highcharts-react-official';
 //import StockTools from 'highcharts/modules/stock-tools';

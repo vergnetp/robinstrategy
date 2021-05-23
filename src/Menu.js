@@ -1,5 +1,7 @@
 import {Component} from 'react'
 import {Nav,Navbar,Button,Form,FormControl,NavDropdown} from 'react-bootstrap';
+import {strategies} from './Trading/Strategy';
+
 export class Menu extends Component{
 
     render(){
@@ -29,10 +31,10 @@ export class Menu extends Component{
                     <NavDropdown.Item >Stocks</NavDropdown.Item>                    
                     {/* <NavDropdown.Divider />  */}                   
                   </NavDropdown>
-                  <NavDropdown title={this.props.kitchen?"Ingredients":"Strategies"} id="basic-nav-dropdown">
-                    <NavDropdown.Item onSelect={e=>this.props.changeStrategy('3 ups')}>3 ups</NavDropdown.Item>  
-                    <NavDropdown.Item  onSelect={e=>this.props.changeStrategy('3 downs')}>3 downs</NavDropdown.Item>                  
-                    {/* <NavDropdown.Divider />  */}                   
+                  <NavDropdown  title={this.props.kitchen?"Ingredients":"Strategies"} id="basic-nav-dropdown">
+                    {Object.keys(strategies).map(s=>
+                    <NavDropdown.Item value={s} onClick={(e)=>this.props.changeStrategy(s)} >{s}</NavDropdown.Item>  
+                    )}
                   </NavDropdown>        
                                       
                 </Nav>      

@@ -14,7 +14,7 @@ const columns = [{
 }, {
   dataField: 'signal',
   text: 'Signal',
-  sort: true
+  sort: true,  
 },
 {
     dataField: 'date',

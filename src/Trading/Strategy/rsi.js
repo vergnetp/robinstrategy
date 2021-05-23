@@ -2,15 +2,19 @@ import {strategy} from './strategy'
 import * as indicators from '../Indicators';
 
 const enter=(serie,index)=>{  
-    var rsi=serie['rsi'].values[index]
-    if(rsi&&rsi<30)return({result:true,reason:'rsi<0.3'}) 
+    if(index<2)return({result:false,reason:''})
+    var t=serie['rsi'].values[index]
+    var t_1=serie['rsi'].values[index-1]
+    if(t&&t_1&&t_1<30&&t>30)return({result:true,reason:'rsi rised above 30'}) 
     return({result:false,reason:''})
 
  
 }
 const exit=(serie,index)=>{
-    var rsi=serie['rsi'].values[index]
-    if(rsi&&rsi>70)return({result:true,reason:'rsi<0.7'}) 
+    if(index<2)return({result:false,reason:''})
+    var t=serie['rsi'].values[index]
+    var t_1=serie['rsi'].values[index-1]
+    if(t&&t_1&&t_1>70&&t<70)return({result:true,reason:'rsi fell below 70'}) 
     return({result:false,reason:''})
 }
 

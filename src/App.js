@@ -4,6 +4,7 @@ import {getQuotes} from './Market';
 import {MyChart} from './Trading/MyChart';
 import {strategies} from './Trading/Strategy/index';
 import {TradesBoard} from './Trading/TradesBoard';
+import {StrategyBoard} from './Trading/StrategyBoard'
 import {Menu} from './Menu';
 import {Container,Row,Card,CardColumns,CardDeck,Col,Jumbotron,Button, Form} from 'react-bootstrap';
 import {Summary} from './Trading/Summary';
@@ -18,7 +19,7 @@ const defaultState=()=>{return{
 class App extends Component {
   constructor(props){
     super(props)
-  this.state={strategy_name:'3 ups',strategy:{},symbol:'ABNB',frequency:'Daily',showPoc:false,...defaultState()}
+  this.state={strategy_name:'3 ups',strategy:{},symbol:'ABNB',frequency:'Daily',showPoc:false,showBacktest:false,...defaultState()}
 }
   async componentDidMount(){    
     await this.updateSeries()
@@ -39,7 +40,9 @@ class App extends Component {
   
   async updateSeries(){    
     var serie=await getQuotes(this.state.symbol,this.state.frequency,'stock');//getHistoSerie(); 
-    if(!serie){var df={strategy:this.state.strategy,symbol:this.state.symbol,frequency:this.state.frequency,showPoc:this.state.showPoc,...defaultState()};this.setState(df);return}   
+    if(!serie||!serie['y']||!serie['y'].values||serie['y'].values.length<2){    
+      var df={strategy:this.state.strategy,symbol:this.state.symbol,frequency:this.state.frequency,showPoc:this.state.showPoc,...defaultState()};this.setState(df);return
+    }   
     var strategy=strategies[this.state.strategy_name](serie);    
     var statement=strategy.computeStatements();
     console.log('new strategy',strategy)
@@ -48,10 +51,11 @@ class App extends Component {
   render(){
   return (
     <div className="App" style={{backgroundColor:'#f2f9fa',color:'white'}}>          
-        <Menu changeStrategy={s=>this.changeStrategy(s)} kitchen={this.state.showPoc?'kitchen':null} toggleShowPoc={e=>this.setState({showPoc:!this.state.showPoc})}/>
+        <Menu changeStrategy={s=>this.changeStrategy(s)} kitchen={this.state.showPoc?'kitchen':null} toggleShowPoc={e=>this.setState({showPoc:!this.state.showPoc})} toggleShowBacktest={e=>this.setState({showBacktest:!this.state.showBacktest})}/>
         
 
 {this.state.showPoc?<Poc/>:
+this.state.showBacktest?<StrategyBoard strategy_name={this.state.strategy_name} strategy_description={this.state.strategy.description} showSymbol={(symbol)=>this.setState({showBacktest:false},()=>{this.changeSymbol(symbol)})}/>:
   <Container className="px-1" style={{marginTop:'56px'}} >  
         <Jumbotron className=" py-4" style={{backgroundColor:'#d1d1e0'}}>
           <Row >

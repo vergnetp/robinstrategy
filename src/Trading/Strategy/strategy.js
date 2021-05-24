@@ -25,6 +25,28 @@ function standardDeviation(values){
     return avg;
   }
 
+  function correlation(values,values2){
+    var avg = average(values);
+    var avg2 = average(values2);
+
+    var squareDiffs = values.map(function(value,i){
+      var diff = values[i] - avg;
+      var diff2 = values2[i] - avg2;
+      var sqrDiff = diff * diff2;
+      return sqrDiff;
+    });
+    
+    var avgSquareDiff = average(squareDiffs);
+    var std=standardDeviation(values)
+    var std2=standardDeviation(values2)
+
+    var stdDev = avgSquareDiff/(std*std2);
+    return stdDev;
+  }
+  
+  
+
+
 // todo: use that!
 const getPrice=(serie,startingIndex,stop=null,limit=null,long=true)=>{
     var index=startingIndex+1;    
@@ -47,12 +69,17 @@ export class strategy{
         this.commision_value=commission_value;
         this.serie=serie;
         this.candidates=[];    
-        this.description=description;
-        this.capital=[{date:this.serie['y'].values[0].date,outstanding_capital:initial_capital}];  
+        this.description=description;         
         this.openTrades=[]; 
-        this.trades=[];  
-        if(!this.start_date)this.start_date=strategy.unixDate(this.serie['y'].values[0].date)
-        if(!this.end_date)this.end_date=strategy.unixDate(this.serie['y'].values[this.serie['y'].values.length-1].date)       
+        this.trades=[]; 
+        if(this.serie&&this.serie['y']&&this.serie['y'].values&&this.serie['y'].values.length>0&&this.serie['y'].values[0]&&this.serie['y'].values[0].date){
+            try{
+            this.capital=[{date:this.serie['y'].values[0].date,outstanding_capital:initial_capital}]; 
+            if(!this.start_date)this.start_date=strategy.unixDate(this.serie['y'].values[0].date)
+            if(!this.end_date)this.end_date=strategy.unixDate(this.serie['y'].values[this.serie['y'].values.length-1].date) 
+            }
+            catch(err){console.log('error with this serie:',err,serie )}
+        }      
     }
 
     static unixDate(date){
@@ -66,6 +93,9 @@ export class strategy{
     }
 
     entry_exit(entry_exit_id,defineEntryConditions=(serie,index)=>{return{result:true,reason:''}},defineExitConditions=[(serie,index)=>{return{result:true,reason:''}}],defineEntryTrades=strategy.defaultEntryTrades,defineExitTrades=(s,c,i,o)=>strategy.unwindTrades(s,c,i,o,false)){
+        if(!this.serie||!this.serie['y']||!this.serie['y'].values||this.serie['y'].values.length<2){
+            return 
+        }
         // for now only one is allowed (will need a dico of entry_exit and process them all chronologically)
         this.openTrades=[];
         var trade_id=0;// more of a bulk_id
@@ -176,6 +206,9 @@ export class strategy{
     } 
 
     computeBuyAndHoldStatements(){
+        if(!this.serie||!this.serie['y']||!this.serie['y'].values||this.serie['y'].values.length<2){
+            return null
+        }
         var first=this.serie['y'].values[0]
         var last=this.serie['y'].values[this.serie['y'].values.length-1]
         var roi=last.close/first.close-1;
@@ -189,7 +222,7 @@ export class strategy{
         return {id:'Buy and hold',trades:[trade1,trade2],profit:profit,roi:roi,irr:irr}
     }
 
-    static computeTradeStatements(trades,trade_id){        
+    static computeTradeStatements(trades,trade_id){ 
         var matching_trades=trades.filter(t=>t.trade_id===trade_id).sort((a,b)=>a.date-b.date);//should be sorted already..
         var first=matching_trades[0];
         var last=matching_trades[matching_trades.length-1];
@@ -203,10 +236,14 @@ export class strategy{
         var profit=cf2+cf1;
         var roi=-cf2/cf1-1;
         var irr=xirr(cashflows);
-        return {id:trade_id,trades:matching_trades,profit:profit,roi:roi,irr:irr}        
+        var bh_roi=(last.price*last.qty+first.price*first.qty)/(first.price*first.qty)
+        return {id:trade_id,trades:matching_trades,profit:profit,roi:roi,irr:irr,bh_roi:bh_roi}        
     }
 
     computeStatements(){
+        if(!this.serie||!this.serie['y']||!this.serie['y'].values||this.serie['y'].values.length<2){
+            return null
+        }  
         this.close();
         var trade_ids=[]
         this.trades.forEach(t=>{if(!trade_ids.includes(t.trade_id))trade_ids.push(t.trade_id)})
@@ -228,10 +265,17 @@ export class strategy{
         var irr=null;//xirr(cashflows);
         var roi=profit/this.initial_capital;
         var rois=statements.map(s=>s.roi)// need to annualize and remove risk free rate
+        if(roi!==average(rois))console.log('problem',roi,average(rois))
         var volatility=standardDeviation(rois)        
-        var sharpe_ratio=roi/volatility;
+        var sharpe=roi/volatility;
+        var bh_rois=statements.map(s=>s.bh_roi)// need to annualize and remove risk free rate
+        var bh_roi=average(bh_rois)
+        var bh_volatility=standardDeviation(bh_rois)        
+        var bh_sharpe=bh_roi/bh_volatility;
+        var correl=correlation(rois,bh_rois)
+        var alpha=roi-correl*volatility/bh_volatility*bh_roi
         var nbDays=Math.ceil((this.end_date-this.start_date)/(1000*60*60*24))
-        return {BH:this.computeBuyAndHoldStatements(),start_date:this.start_date,end_date:this.end_date,nbDays:nbDays,nbTrades:nbLosses+nbWins,initial_capital:this.initial_capital,currency:this.currency,irr:irr,profit:profit,roi:roi,gains:gains,losses:losses,nbWins:nbWins,nbLosses:nbLosses,maxLoss:maxLoss,maxGain:maxGain,volatility:volatility,sharpe_ratio:sharpe_ratio,statements:statements,trades:this.trades};
+        return {bh_roi:bh_roi,bh_volatility:bh_volatility,correl:correl,alpha:alpha,bh_sharpe:bh_sharpe,BH:this.computeBuyAndHoldStatements(),start_date:this.start_date,end_date:this.end_date,nbDays:nbDays,nbTrades:nbLosses+nbWins,initial_capital:this.initial_capital,currency:this.currency,irr:irr,profit:profit,roi:roi,gains:gains,losses:losses,nbWins:nbWins,nbLosses:nbLosses,maxLoss:maxLoss,maxGain:maxGain,volatility:volatility,sharpe:sharpe,statements:statements,trades:this.trades};
     }
 
     entry(id,when=(serie,index)=>false,long=true, qty=1, limit=null, stop=null, oca_name='', oca_type='', comment='', alert_message=''){

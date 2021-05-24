@@ -42,7 +42,7 @@ export class Cache{
             resolve(null)
           };
         request.onsuccess = function(event) {
-            console.log(key+' found in the cache:',request.result)
+            if(request.result)console.log(key+' found in the cache')
             resolve(request.result); 
             }
         })

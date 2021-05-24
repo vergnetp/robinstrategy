@@ -22,7 +22,7 @@ export async function getStocks(status='active',asset_class='us_equity'){
     return stocks
 }
 export  async function getQuotes(symbol,interval='Daily',asset='stock',force_reload=false,start_date=null,end_date=null){  
-    console.log(symbol+'_'+interval+' requested') 
+    console.log('alpaca: '+symbol+'_'+interval+' requested') 
     var ret=await Cache.getItem(symbol+'_'+interval)    
     if(!force_reload&&ret)return ret  
     if(['Daily','1min','60min'].indexOf(interval)===-1)return null; 
@@ -36,11 +36,9 @@ export  async function getQuotes(symbol,interval='Daily',asset='stock',force_rel
         'APCA-API-KEY-ID':await alpaca.getAPIClient(),
         'APCA-API-SECRET-KEY':await alpaca.getAPISecret()
     }} 
-    var uri="https://data.alpaca.markets/v2/stocks/"+symbol+"/bars?start="+iso_start_date+"&end="+iso_end_date+"&timeframe="+iso_interval    
-    console.log(uri)   
+    var uri="https://data.alpaca.markets/v2/stocks/"+symbol+"/bars?start="+iso_start_date+"&end="+iso_end_date+"&timeframe="+iso_interval  
     var response=await fetch(uri,config)
-    var json=await response.json();          
-    console.log(json)     
+    var json=await response.json();    
     var message=json['message'];
     if(message){console.log('Alpaca error for '+symbol+'/'+interval+':',message);return null;}
     var data=json['bars'];    
@@ -58,8 +56,7 @@ export  async function getQuotes(symbol,interval='Daily',asset='stock',force_rel
     serie.sort((a,b)=>a.date-b.date)
     ohlc.sort((a,b)=>a[0]-b[0])
     volume.sort((a,b)=>a[0]-b[0])
-    var serie={'y':{underlying:symbol,values:serie,ohlc:ohlc,volume:volume}};
-    console.log(serie)
+    var serie={'y':{underlying:symbol,values:serie,ohlc:ohlc,volume:volume}};    
     Cache.setItem(symbol+'_'+interval,serie)
     return serie
   };

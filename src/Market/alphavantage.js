@@ -16,7 +16,7 @@ export async function getStocks(status='active',asset_class='us_equity'){
     }))
 }
 export  async function getQuotes(symbol,interval='Daily',asset='stock',force_reload=false,start_date=null,end_date=null){  
-    console.log(symbol+'_'+interval+' requested') 
+    console.log('alphavantage: '+symbol+'_'+interval+' requested') 
     var ret=await Cache.getItem(symbol+'_'+interval)    
     if(!force_reload&&ret)return ret
     var fct=asset==='FX'?'FX':'TIME_SERIES'    
@@ -36,7 +36,12 @@ export  async function getQuotes(symbol,interval='Daily',asset='stock',force_rel
     var error=json["Error Message"]
     if(json["Error Message"]) {console.log('Alphavantage error for '+symbol+'/'+interval+':',error);return null;};
     console.log(error) 
+    try{
     var time_zone=json["Meta Data"]["6. Time Zone"] 
+    }
+    catch(err){
+        console.log('Alphavantage error for '+symbol+'/'+interval+':','unknown error (too many call?)');return null;
+    }
     var label=(asset==='FX'?'Time Series FX':"Time Series")+" ("+interval+")"
     var data=json[label]    
     var ohlc=[];var volume=[];var serie=[];   

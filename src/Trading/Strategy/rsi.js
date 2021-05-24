@@ -7,9 +7,8 @@ const enter=(serie,index)=>{
     var t_1=serie['rsi'].values[index-1]
     if(t&&t_1&&t_1<30&&t>30)return({result:true,reason:'rsi rised above 30'}) 
     return({result:false,reason:''})
-
- 
 }
+
 const exit=(serie,index)=>{
     if(index<2)return({result:false,reason:''})
     var t=serie['rsi'].values[index]

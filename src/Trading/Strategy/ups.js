@@ -26,9 +26,7 @@ const exit=(serie,index)=>{
     }
 }
 
-export const getStrategy=(serie)=>{  
-    var rsi=indicators.rsi2(serie)   
-    serie['rsi']={underlying:serie['y'].underlying,values:rsi};  
+export const getStrategy=(serie)=>{ 
     var strat=new strategy(serie,'3 ups',100000);
     strat.description="Enter after 3 increasing closes, exit after 3 decreasing ones. Trade 1% of capital"
     strat.entry_exit('3 ups',enter,[exit],(serie,index,oustanding_capital)=>strategy.defaultEntryTrades(serie,index,oustanding_capital,true,null,0.01))

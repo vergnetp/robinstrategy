@@ -35,7 +35,10 @@ export class Menu extends Component{
                     {Object.keys(strategies).map(s=>
                     <NavDropdown.Item value={s} onClick={(e)=>this.props.changeStrategy(s)} >{s}</NavDropdown.Item>  
                     )}
-                  </NavDropdown>        
+                  </NavDropdown>  
+                  <Nav.Item>
+                    <Nav.Link href="" onClick={this.props.toggleShowBacktest}>Backtesting</Nav.Link>
+                  </Nav.Item>      
                                       
                 </Nav>      
             </Navbar.Collapse>

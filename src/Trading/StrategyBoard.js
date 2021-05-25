@@ -34,20 +34,20 @@ export class StrategyBoard extends Component {
         formatter:(s)=><a className='App-link' onClick={e=>{this.props.showSymbol(s)}}>{s}</a> 
       }, {
         dataField: 'annualized_roi',
-        text: 'ROI p.a.',
+        text: 'Ptf ROI p.a.',
         sort: true, 
         formatter:(p)=>(p*100).toFixed(2)+' %' 
       },
       {
         dataField: 'annualized_bh_roi',
-        text: 'BH ROI p.a.',
+        text: 'Ptf BH ROI p.a.',
         sort: true, 
         formatter:(p)=>(p*100).toFixed(2)+' %' 
       },
     
       {
           dataField: 'annualized_trades',
-          text: 'Trades p.a.',
+          text: '# Trades p.a.',
           sort: true,
           formatter:(d)=>utils.formatAmount(d),
         },
@@ -65,13 +65,44 @@ export class StrategyBoard extends Component {
         },
         {
             dataField: 'volatility',
-            text: 'volatility',
+            text: 'Trades vol',
             sort: true,
             formatter:(p)=>(p*100).toFixed(2)+' %' 
           },
+         
           {
+            dataField: 'sharpe',
+            text: 'Trades Sharpe',
+            sort: true,
+            formatter:(p)=>utils.formatAmount(p),
+          },
+       ];
+       strategy_columns= [
+        {
+            dataField: 'strategy',
+            text: 'Strategy',
+            sort: true,
+            formatter:(p)=><a className="App-link" title={this.props.strategy_description} >{this.props.strategy_name}</a>
+          }
+        ]
+
+       summary_columns = [
+        {
+            dataField: 'volatility',
+            text: 'XS vol',
+            sort: true,
+            formatter:(p)=>(p*100).toFixed(2)+' %' 
+          },
+         
+          {
+            dataField: 'sharpe',
+            text: 'XS Sharpe',
+            sort: true,
+            formatter:(p)=>utils.formatAmount(p),
+          },
+        {
             dataField: 'bh_volatility',
-            text: 'BH volatility',
+            text: 'BH XS vol',
             sort: true,
             formatter:(p)=>(p*100).toFixed(2)+' %' 
           },
@@ -86,15 +117,8 @@ export class StrategyBoard extends Component {
             text: 'Alpha',
             sort: true,
             formatter:(p)=>(p*100).toFixed(2)+' %' 
-          },
-          {
-            dataField: 'sharpe',
-            text: 'Sharpe',
-            sort: true,
-            formatter:(p)=>utils.formatAmount(p),
-          },
-       ];
-  
+          }
+         ]
        
     async componentDidMount(){
         var n=100;
@@ -124,6 +148,7 @@ export class StrategyBoard extends Component {
         this.setState({finished:true})
     }
     render(){
+        var all_columns=this.strategy_columns.concat(this.columns).filter(c=>!['id','correl','volatility','sharpe'].includes(c.dataField)).concat(this.summary_columns)
         var agg={id:0,symbol:'All',interval:'All',annualized_roi:0,annualized_bh_roi:0,annualized_trades:0,winning_percent:0,maxLoss:0,volatility:0,bh_volatility:0,correl:0}
         this.state.data.forEach(stat=>{
             agg.annualized_roi+=stat.annualized_roi||0;
@@ -152,14 +177,14 @@ export class StrategyBoard extends Component {
         agg.sharpe=agg.annualized_roi/agg.volatility
         return(
             <Container className="px-1" style={{marginTop:'56px'}} > 
-             <div style={{color:'black'}}>
+             <div style={{color:'black'}}>                 
         <BootstrapTable
         bootstrap4={true}
         classes="table table-striped table-sm  "
         headerClasses="table-sm small bg-secondary text-white border-secondary"
         keyField="id"
         data={ [agg] }
-        columns={ this.columns }
+        columns={ all_columns }
         defaultSorted={ defaultSorted } 
         rowStyle={ rowStyle }                
         />

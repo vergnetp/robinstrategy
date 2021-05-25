@@ -46,7 +46,15 @@ const columns = [{
     text: 'ROI',
     sort: true,
     formatter:r=>(r*100).toFixed(2)+' %'
-  }];
+  },
+  ,
+  {
+    dataField: 'annualized_roi',
+    text: 'ROI p.a.',
+    sort: true,
+    formatter:r=>(r*100).toFixed(2)+' %'
+  }
+];
 
 const defaultSorted = [{
   dataField: 'trade_id',
@@ -64,7 +72,7 @@ export class TradesBoard extends Component {
       if(this.props.statement) {    
         this.props.statement.statements.forEach(s=>{
             s.trades.forEach(t=>{
-                data.push({trade_id:t.trade_id,type:t.event.type,signal:t.event.reason,date:t.date,qty:t.qty,price:t.price,profit:s.profit,roi:s.roi});
+                data.push({trade_id:t.trade_id,type:t.event.type,signal:t.event.reason,date:t.date,qty:t.qty,price:t.price,profit:s.profit,roi:s.roi,annualized_roi:s.annualized_roi});
             })
           })      
         }       

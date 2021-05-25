@@ -30,7 +30,7 @@ export  async function getQuotes(symbol,interval='Daily',asset='stock',force_rel
     if(interval==='1min')iso_interval='1Min';
     if(interval==='60min')iso_interval='1Hour';  
     var iso_start_date=utils.toISO(start_date||"2019-01-01T00:00:00Z")   
-    var iso_end_date=utils.toISO(end_date||new Date(new Date().getTime() - 86400000))   
+    var iso_end_date=utils.toISO(end_date||new Date(new Date().getTime() - 86400000))   // only return stale data (free plan)
     var config={       
         headers: {    
         'APCA-API-KEY-ID':await alpaca.getAPIClient(),

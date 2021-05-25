@@ -12,7 +12,7 @@ const enter=(serie,index)=>{
 const exit=(serie,index)=>{
     if(index<2)return({result:false,reason:''})
     var t=serie['rsi'].values[index]
-    var t_1=serie['rsi'].values[index-1]
+    var t_1=serie['rsi'].values[index-1]    
     if(t&&t_1&&t_1>70&&t<70)return({result:true,reason:'rsi fell below 70'}) 
     return({result:false,reason:''})
 }
@@ -22,6 +22,6 @@ export const getStrategy=(serie)=>{
     serie['rsi']={underlying:serie['y'].underlying,values:rsi};  
     var strat=new strategy(serie,'rsi',100000);
     strat.description="Enter if rsi<0.3 and exit if rsi>0.7. Trade 1% of capital"
-    strat.entry_exit('rsi',enter,[exit],(serie,index,oustanding_capital)=>strategy.defaultEntryTrades(serie,index,oustanding_capital,true,null,0.01))
+    strat.entry_exit('rsi',enter,[exit],(serie,order_time,oustanding_capital)=>strategy.defaultEntryTrades(serie,order_time,oustanding_capital,true,null,0.01))
     return strat
 }

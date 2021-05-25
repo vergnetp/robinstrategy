@@ -1,18 +1,41 @@
+/**
+ * return date string in user friendly format (yyyy-mm-dd)
+ *
+ * @param {any} date as a string, or date  object, or unix time in seconds or ms
+ */
 export function formatUnix(d){
     if(!d)return d
+    d=toUnix(d)  
     var date=new Date(d)
     var dateString = new Date(date.getTime() - (date.getTimezoneOffset() * 60000 ))
                 .toISOString()
                 .split("T")[0];
     return dateString;
 }
-export function toISO(d){   
-    if(typeof(d)==='string') d=new Date(d)
+
+/**
+ * return time string formated as ISO (yyyy-mm-ddThh:mm:ss)
+ *
+ * @param {any} date as a string, or date  object, or unix time in seconds or ms
+ */
+export function toISO(d){ 
+    if(!d)return d
+    d=toUnix(d)  
+    d=new Date(d)
     return d.toISOString()
 }
 
+/**
+ * return unix time in ms
+ *
+ * @param {any} date as a string, or date  object, or unix time in seconds or ms
+ */
 export function toUnix(d){
-    return new Date(d).getTime()
+    if(!d)return d
+    if(typeof(d)==='string')d= new Date(d)
+    if(typeof(d)==='object')d=d
+    if(typeof(d)==='number'){if((d+'').length==='1621923015'.length)return d*1000;return d}
+    return d.getTime()
 }
 
 function cleanDate(s,month_offset=0,time_zone=null){ 

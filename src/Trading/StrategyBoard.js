@@ -21,7 +21,7 @@ import {Row,Col,Container} from 'react-bootstrap'
   
 export class StrategyBoard extends Component {
     
-    state={data:[],symbol:null,finished:false} 
+    state={data:[],symbol:null,finished:false,nbStocks:100} 
     
     columns = [{
         dataField: 'id',
@@ -83,6 +83,12 @@ export class StrategyBoard extends Component {
             text: 'Strategy',
             sort: true,
             formatter:(p)=><a className="App-link" title={this.props.strategy_description} >{this.props.strategy_name}</a>
+          },
+          {
+            dataField: 'symbol',
+            text: '#Symbols',
+            sort: true,
+            formatter:(p)=>p
           }
         ]
 
@@ -121,13 +127,11 @@ export class StrategyBoard extends Component {
          ]
        
     async componentDidMount(){
-        var n=100;
         var data=[];
         var all_symbols=await (await getStocks()).map(s=>s.value)
-        console.log(all_symbols)     
         var allLength=all_symbols.length
         var symbols=[];
-        for(var j=0;j<n;j++){
+        for(var j=0;j<this.state.nbStocks;j++){
             symbols.push(all_symbols[Math.min(allLength-1,Math.ceil(Math.random()*allLength))])
         }       
         await symbols.forEach(async (symbol,i)=>{            
@@ -147,7 +151,7 @@ export class StrategyBoard extends Component {
         this.setState({finished:true})
     }
     render(){
-        var all_columns=this.strategy_columns.concat(this.columns).filter(c=>!['id','correl','volatility','sharpe'].includes(c.dataField)).concat(this.summary_columns)
+        var all_columns=this.strategy_columns.concat(this.columns.filter(c=>!['id','symbol','correl','volatility','sharpe'].includes(c.dataField))).concat(this.summary_columns)
         var agg={id:0,symbol:'All',interval:'All',annualized_roi:0,annualized_bh_roi:0,annualized_trades:0,winning_percent:0,maxLoss:0,volatility:0,bh_volatility:0,correl:0}
         this.state.data.forEach(stat=>{
             agg.annualized_roi+=stat.annualized_roi||0;
@@ -157,6 +161,7 @@ export class StrategyBoard extends Component {
             if(stat.maxLoss<agg.maxLoss)agg.maxLoss=stat.maxLoss
         })
         var n=this.state.data.length;
+        agg.symbol=n+'/'+this.state.nbStocks
         agg.annualized_roi/=n;
         agg.annualized_bh_roi/=n;
         agg.annualized_trades/=n;

@@ -31,6 +31,7 @@ export  async function getQuotes(symbol,interval='Daily',asset='stock',force_rel
     var uri="https://www.alphavantage.co/query?function="+text+"&outputsize=full&apikey="+await alpha.getAPIKey(); 
     var config={       
     }  
+    console.log(uri)
     var response=await fetch(uri,config)
     var json=await response.json();  
     var error=json["Error Message"]

@@ -8,7 +8,7 @@ export async function getStocks(status='active',asset_class='us_equity'){
         'APCA-API-KEY-ID':await alpaca.getAPIClient(),
         'APCA-API-SECRET-KEY':await alpaca.getAPISecret()
     }} 
-    var uri="https://api.alpaca.markets/v2/assets";//status="+status+"&asset_class="+asset_class  
+    var uri="https://api.alpaca.markets/v2/assets?status="+status+"&asset_class="+asset_class  
     var response=await fetch(uri,config)
     var json=await response.json();
     var message=json['message'];

@@ -57,7 +57,7 @@ export class strategy{
 
     checkDate(date){   
         var uDate=utils.toUnix(date)    
-        return ((this.start_date&&uDate>=this.start_date)||!this.start_date) && ((this.end_date&&uDate<this.end_date)||!this.end_date)
+        return ((this.start_date&&(uDate>=this.start_date))||!this.start_date) && ((this.end_date&&(uDate<this.end_date))||!this.end_date)
     }
 
     entry_exit(entry_exit_id,defineEntryConditions=(serie,index)=>{return{result:true,reason:''}},defineExitConditions=[(serie,index)=>{return{result:true,reason:''}}],defineEntryTrades=strategy.defaultEntryTrades,defineExitTrades=(serie,order_time,outstanding_capital,open_trades)=>strategy.unwindTrades(serie,order_time,outstanding_capital,open_trades,false)){

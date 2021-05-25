@@ -14,10 +14,8 @@ export function annualize(rate,start_date_unix,end_date_unix){
  * NB. does not annualize the rois
  */
 export function get_sharpe(rois){
-    var roi=get_average(rois)
-    
-    var volatility=get_volatility(rois)
-    console.log('ppp',roi,volatility)
+    var roi=get_average(rois)    
+    var volatility=get_volatility(rois)    
     return roi/volatility
 }
 

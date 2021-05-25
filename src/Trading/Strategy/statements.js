@@ -53,8 +53,7 @@ export function computeStatements(trades,start_date,end_date,start_price,end_pri
     var rois=statements.map(s=>s.annualized_roi)
     if(roi!==utils.get_average(rois))console.log('problem',roi,utils.get_average(rois))
     var volatility=utils.get_volatility(rois)        
-    var sharpe=utils.get_sharpe(rois);
-    console.log('uuu',sharpe)
+    var sharpe=utils.get_sharpe(rois);   
     var nbDays=Math.ceil((end_date-start_date)/(1000*60*60*24))
     return {BH:computeBuyAndHoldStatements(start_price,end_price,start_date,end_date,initial_capital),start_date:start_date,end_date:end_date,nbDays:nbDays,nbTrades:nbLosses+nbWins,initial_capital:initial_capital,currency:currency,irr:irr,profit:profit,roi:roi,gains:gains,losses:losses,nbWins:nbWins,nbLosses:nbLosses,maxLoss:maxLoss,maxGain:maxGain,volatility:volatility,sharpe:sharpe,statements:statements,trades:trades};
 }   

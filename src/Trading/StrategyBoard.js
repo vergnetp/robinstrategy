@@ -3,7 +3,7 @@ import BootstrapTable from 'react-bootstrap-table-next';
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'react-bootstrap-table-next/dist/react-bootstrap-table2.min.css';
 import {strategies} from './Strategy'
-import {getQuotes} from '../Market'
+import {getQuotes,getStocks} from '../Market'
 import * as utils from '../Utils'
 import {Row,Col,Container} from 'react-bootstrap'
 
@@ -123,9 +123,8 @@ export class StrategyBoard extends Component {
     async componentDidMount(){
         var n=100;
         var data=[];
-        var stocks=await (await fetch('./stocks.csv')).text()
-        var lines=stocks.split('\n')
-        var all_symbols=lines.map(l=>{var tokens=l.split(' - ');return tokens[0]})
+        var all_symbols=await (await getStocks()).map(s=>s.value)
+        console.log(all_symbols)     
         var allLength=all_symbols.length
         var symbols=[];
         for(var j=0;j<n;j++){

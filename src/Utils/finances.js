@@ -7,7 +7,7 @@ export function annualize(rate,start_date_unix,end_date_unix){
     var investment_duration=end_date_unix-start_date_unix;
     var year_duration=1000* 31556926;//(365.24 days, see https://www.epochconverter.com/)
     return rate*year_duration/investment_duration
-    return Math.pow(1+rate,year_duration/investment_duration)-1
+    //return Math.pow(1+rate,year_duration/investment_duration)-1
 }
 
 /**

@@ -1,6 +1,6 @@
 import {Component} from 'react'
 import './App.css';
-import {getQuotes} from './Market';
+import {getQuotes,runScript} from './Market';
 import {MyChart} from './Trading/MyChart';
 import {strategies} from './Trading/Strategy/index';
 import {TradesBoard} from './Trading/TradesBoard';
@@ -16,6 +16,7 @@ import * as utils from './Utils'
 const defaultState=()=>{return{
   serie:{serie:[],ohlc:[],volume:[]},statement:{BH:{profit:0,roi:0},roi:0,profit:0,irr:{rate:0},gains:0,losses:0,nbWins:0,nbLosses:0,maxGain:0,maxLoss:0,statements:[]}
 }}
+
 class App extends Component {
   constructor(props){
     super(props)
@@ -23,16 +24,19 @@ class App extends Component {
 }
   async componentDidMount(){    
     await this.updateSeries()
+    runScript()
   }
 
   changeFrequency(frequency){
     if(!frequency)return
     this.setState({frequency:frequency},this.updateSeries)    
   }
+
   changeSymbol(symbol){   
     if (!symbol)return
     this.setState({symbol:symbol},this.updateSeries)    
   }
+
   changeStrategy(strategy_name){
     if (!strategy_name)return
     this.setState({strategy_name:strategy_name},this.updateSeries)    

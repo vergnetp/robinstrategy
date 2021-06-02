@@ -1,12 +1,24 @@
 import {Cache} from '../Cache';
-import * as alpaca from '../Configs/alpaca';
+import * as config from '../Configs/alpaca';
 import * as utils from '../Utils';
+
+let api_client=null;
+async function getAPIClient(){
+    if(!api_client)api_client=await config.getAPIClient();
+    return api_client
+}
+
+let api_secret=null;
+async function getAPISecret(){
+    if(!api_secret)api_secret=await config.getAPISecret();
+    return api_secret
+}
 
 export async function getStocks(status='active',asset_class='us_equity'){
     var config={       
         headers: {    
-        'APCA-API-KEY-ID':await alpaca.getAPIClient(),
-        'APCA-API-SECRET-KEY':await alpaca.getAPISecret()
+        'APCA-API-KEY-ID':await getAPIClient(),
+        'APCA-API-SECRET-KEY':await getAPISecret()
     }} 
     var uri="https://api.alpaca.markets/v2/assets?status="+status+"&asset_class="+asset_class  
     var response=await fetch(uri,config)
@@ -33,8 +45,8 @@ export  async function getQuotes(symbol,interval='Daily',asset='stock',force_rel
     var iso_end_date=utils.toISO(end_date||new Date(new Date().getTime() - 86400000))   // only return stale data (free plan)
     var config={       
         headers: {    
-        'APCA-API-KEY-ID':await alpaca.getAPIClient(),
-        'APCA-API-SECRET-KEY':await alpaca.getAPISecret()
+        'APCA-API-KEY-ID':await getAPIClient(),
+        'APCA-API-SECRET-KEY':await getAPISecret()
     }} 
     var uri="https://data.alpaca.markets/v2/stocks/"+symbol+"/bars?start="+iso_start_date+"&end="+iso_end_date+"&timeframe="+iso_interval  
     var response=await fetch(uri,config)

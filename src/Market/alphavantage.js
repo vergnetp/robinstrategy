@@ -1,6 +1,12 @@
 import {Cache} from '../Cache';
-import * as alpha from '../Configs/alphavantage';
+import * as config from '../Configs/alphavantage';
 import * as utils from '../Utils';
+
+let api_key=null;
+async function getAPIKey(){
+    if(!api_key)api_key=await config.getAPIKey();
+    return api_key
+}
 
 export async function getStocks(status='active',asset_class='us_equity'){
     return fetch('./stocks.csv').then(blob=>blob.text().then(csv=>{
@@ -28,7 +34,7 @@ export  async function getQuotes(symbol,interval='Daily',asset='stock',force_rel
     }
     if(asset!=='FX'&&interval==='Daily')type=type+"_ADJUSTED"
     var text=fct+type+ticker
-    var uri="https://www.alphavantage.co/query?function="+text+"&outputsize=full&apikey="+await alpha.getAPIKey(); 
+    var uri="https://www.alphavantage.co/query?function="+text+"&outputsize=full&apikey="+await getAPIKey(); 
     var config={       
     }  
     console.log(uri)
